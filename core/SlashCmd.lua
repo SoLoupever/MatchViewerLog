@@ -26,6 +26,11 @@ SlashCmdList["MATCHVIEWERLOG"] = function(msg)
         return
     end
 
+    if msg == "journal" then
+        local F = ns.modules.JournalFilters; if F then F.Diagnose() end
+        return
+    end
+
     if msg == "import" then
         -- L'import Rematch vit dans MatchViewerLog_Converter (dependance).
         if MatchViewerLog_Converter then

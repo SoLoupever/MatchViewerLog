@@ -157,4 +157,5 @@ ns._locales.frFR = {
 
     SLASH_DEBUG_ON     = "debug : actif",
     SLASH_DEBUG_OFF    = "debug : inactif",
+    SLASH_JOURNAL_DIAG = "journal : etat des filtres",
 }

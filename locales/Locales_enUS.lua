@@ -159,4 +159,5 @@ ns._locales.enUS = {
 
     SLASH_DEBUG_ON     = "debug: on",
     SLASH_DEBUG_OFF    = "debug: off",
+    SLASH_JOURNAL_DIAG = "journal: filter state",
 }

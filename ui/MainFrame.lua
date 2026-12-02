@@ -194,3 +194,4 @@ local function UpdateTotal()
 end
 
 ns.On("MVL_FRAME_SHOW", UpdateTotal)
+ns.On("MVL_JOURNAL_HEALED", UpdateTotal)
