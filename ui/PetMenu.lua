@@ -15,6 +15,12 @@ function PetMenu.Open(owner, petID)
     MenuUtil.CreateContextMenu(owner, function(_, root)
         root:SetTag("MVL_PET_MENU")
 
+        -- Cadeau non deballe : seule action possible (comme le Codex Blizzard).
+        if ns.PetUnwrap.Needs(petID) then
+            root:CreateButton(UNWRAP, function() ns.PetUnwrap.Do(petID) end)
+            return
+        end
+
         -- Invoquer / Renvoyer
         local summoned = C_PetJournal.GetSummonedPetGUID() == petID
         local b = root:CreateButton(summoned and PET_DISMISS or BATTLE_PET_SUMMON, function()

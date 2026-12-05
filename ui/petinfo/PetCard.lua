@@ -242,6 +242,19 @@ local function EnsureCard()
     card.abil = {}
     for a = 1, 6 do card.abil[a] = MakeCell(card) end
 
+    -- Cadeau non deballe : bouton en bas de carte (visible en mode epingle).
+    card.unwrap = Style.Button(card, UNWRAP, W - PAD * 2, 24, {
+        border = COL.gold, hover = COL.gold, activeBorder = COL.gold,
+    })
+    card.unwrap:SetScript("OnClick", function() ns.PetUnwrap.Do(card.petID) end)
+    card.unwrap:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(BATTLE_PETS_UNWRAP_TOOLTIP, 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    card.unwrap:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    card.unwrap:Hide()
+
     card.book:SetActive(showDesc)
     return card
 end
@@ -364,6 +377,15 @@ local function Layout(d)
         card.abilLabel:Hide()
     end
 
+    if d.wrapped then
+        y = y + 8
+        card.unwrap:ClearAllPoints(); card.unwrap:SetPoint("TOPLEFT", card, "TOPLEFT", PAD, -y)
+        card.unwrap:Show()
+        y = y + 24
+    else
+        card.unwrap:Hide()
+    end
+
     card:SetHeight(y + PAD)
 end
 
@@ -394,6 +416,7 @@ local function Render(anchor, speciesID, petID)
 
     local d = {
         owned = petID ~= nil, level = level, description = description or "",
+        wrapped = petID and ns.PetUnwrap.Needs(petID) or false,
         source = (sourceText and sourceText ~= "") and sourceText:gsub("|c%x%x%x%x%x%x%x%x", DIM) or nil,
     }
     d.abilList, d.levelList = C_PetJournal.GetPetAbilityList(speciesID)
@@ -507,3 +530,4 @@ ns.RegisterWowEvent("CURSOR_CHANGED", function()
 end, true)
 
 ns.RegisterWowEvent("PET_JOURNAL_LIST_UPDATE", function() wipe(collectedCache) end)
+ns.On("PET_UNWRAPPED", function() if card and card:IsShown() then Refresh() end end)

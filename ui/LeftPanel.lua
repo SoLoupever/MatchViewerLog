@@ -22,10 +22,12 @@ local orderedCache, orderedDirty = nil, true
 -- (25 -> 0) puis nom. Les non-possedees (sans niveau) comptent comme 0.
 -- Un seul parcours du journal : les comptes de doublons se tallient dans la meme
 -- passe (le filtre est applique apres coup, comptes complets connus).
--- Comparateur selon l'ordre choisi (ns.Options). Favoris toujours en tete ;
+-- Comparateur selon l'ordre choisi (ns.Options). Cadeaux a deballer en tout
+-- premier, puis favoris toujours en tete ;
 -- si nonBattleLast, les non-combattantes passent apres tout le reste.
 local function MakeComparator(sortMode, nbLast)
     return function(a, b)
+        if a.wrapped ~= b.wrapped then return a.wrapped end
         if nbLast and a.canBattle ~= b.canBattle then return a.canBattle end
         if a.fav ~= b.fav then return a.fav end
         if sortMode == "name" then
@@ -74,6 +76,7 @@ local function BuildOrdered()
             list[#list + 1] = { idx = i, species = speciesID, owned = isOwned,
                 level = level or 0, name = name or "", rarity = rarity,
                 fav = (favorite and isOwned) and true or false,
+                wrapped = (isOwned and petID and ns.PetUnwrap.Needs(petID)) and true or false,
                 canBattle = canBattle and true or false }
         end
     end
@@ -117,8 +120,10 @@ local function UpdateList()
             local idx = list[pos]
             local petID, speciesID, isOwned, customName, level, favorite, _, name, icon, petType =
                 C_PetJournal.GetPetInfoByIndex(idx)
-            row.icon:SetTexture(icon)
+            local wrapped = (petID and ns.PetUnwrap.Needs(petID)) and true or false
+            row.icon:SetTexture(wrapped and ns.PetUnwrap.Icon() or icon)
             row.icon:SetDesaturated(not isOwned)
+            row.gift:SetShown(wrapped)
             row.fav:SetShown(favorite and isOwned)
             row.name:SetText(ns.Options.DisplayName(customName, name) or "")
             -- Couleur du nom par rarete (rare bleu, inhabituel vert, etc.).
@@ -271,6 +276,13 @@ local function Build()
         row.fav:SetPoint("CENTER", row.icon, "TOPLEFT", 3, -3)
         row.fav:Hide()
 
+        -- Lueur "nouveau" (cadeau a deballer), derriere le portrait.
+        row.gift = row:CreateTexture(nil, "BACKGROUND")
+        row.gift:SetAtlas("collections-newglow")
+        row.gift:SetPoint("TOPLEFT", row.icon, "TOPLEFT", -6, 6)
+        row.gift:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 6, -6)
+        row.gift:Hide()
+
         -- Niveau : a droite du type (element le plus a droite de la ligne).
         row.level = row:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
         row.level:SetWidth(20); row.level:SetJustifyH("CENTER")
@@ -330,4 +342,5 @@ ns.On("ROSTER_REFRESH", Invalidate)
 local function UpdateIfShown() if ns.IsFrameShown() then UpdateList() end end
 ns.On("PET_SELECTED", UpdateIfShown)
 ns.On("TEAMS_CHANGED", UpdateIfShown)
+ns.On("PET_UNWRAPPED", Invalidate)
 ns.RegisterWowEvent("PET_JOURNAL_LIST_UPDATE", Invalidate)

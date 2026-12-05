@@ -28,10 +28,15 @@ local function Build()
     local invoke = MakeButton(frame, ns.L("BTN_SUMMON"))
     invoke:SetPoint("BOTTOMLEFT", 12, 8)
     local function UpdateSummon()
+        if ns.PetUnwrap.Needs(ns.selectedPetID) then invoke:SetText(UNWRAP); return end
         local summoned = C_PetJournal.GetSummonedPetGUID and C_PetJournal.GetSummonedPetGUID()
         invoke:SetText(summoned and ns.L("BTN_DISMISS") or ns.L("BTN_SUMMON"))
     end
     invoke:SetScript("OnClick", function()
+        if ns.PetUnwrap.Needs(ns.selectedPetID) then
+            ns.PetUnwrap.Do(ns.selectedPetID)
+            return
+        end
         local summoned = C_PetJournal.GetSummonedPetGUID and C_PetJournal.GetSummonedPetGUID()
         if summoned then
             C_PetJournal.SummonPetByGUID(summoned)          -- renvoie la mascotte active
@@ -43,6 +48,7 @@ local function Build()
     ns.RegisterWowEvent("COMPANION_UPDATE", UpdateSummon, true)
     ns.On("MVL_FRAME_SHOW", UpdateSummon)
     ns.On("PET_SELECTED", UpdateSummon)
+    ns.On("PET_UNWRAPPED", UpdateSummon)
     UpdateSummon()
 
     local discord = MakeButton(frame, ns.L("BTN_DISCORD"))
