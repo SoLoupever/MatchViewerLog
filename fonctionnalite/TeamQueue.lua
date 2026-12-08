@@ -83,6 +83,24 @@ function Teams.QueueImport(petIDs)
     return added
 end
 
+-- Ajoute a la file toutes les mascottes possedees sous le niveau max
+-- (combattantes, non revoquees), filtres du journal neutralises.
+-- Retourne le nombre reellement ajoute.
+local function ScanBelowMax()
+    local ids = {}
+    for i = 1, C_PetJournal.GetNumPets() or 0 do
+        local pid, _, isOwned, _, level, _, isRevoked, _, _, _, _, _, _, _, canBattle = C_PetJournal.GetPetInfoByIndex(i)
+        if isOwned and pid and canBattle and not isRevoked and level and level < ns.MAX_PET_LEVEL then
+            ids[#ids + 1] = pid
+        end
+    end
+    return ids
+end
+
+function Teams.QueueAddAllBelowMax()
+    return Teams.QueueImport(Teams.WithUnfilteredJournal(ScanBelowMax))
+end
+
 -- File d'XP : mascottes de la file manuelle + mascottes des equipes, toutes
 -- sous le niveau max, dedupliquees et triees par niveau DECROISSANT (les plus
 -- proches de 25 d'abord, comme le filtre "a monter" de gauche) puis nom. Cet

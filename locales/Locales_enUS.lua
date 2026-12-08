@@ -62,6 +62,10 @@ ns._locales.enUS = {
     THEME_RELOAD_PROMPT   = "Reload the UI to apply the theme?",
     THEME_PENDING         = "Applied after reloading the UI.",
     QUEUE_EMPTY        = "No pet to level",
+    QUEUE_ADD_ALL      = "Add all",
+    QUEUE_ADD_ALL_TIP  = "Adds every owned pet below level %d to the leveling queue.",
+    QUEUE_ADD_ALL_CONFIRM = "Add every pet below level %d to the leveling queue?",
+    QUEUE_ADD_ALL_DONE    = "%d pet(s) added to the leveling queue.",
 
     LEVELFILTER_MAX    = "Level 25 pets only",
     LEVELFILTER_NOTMAX = "Pets to level (not level 25)",

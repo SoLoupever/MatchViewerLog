@@ -60,6 +60,10 @@ ns._locales.frFR = {
     THEME_RELOAD_PROMPT   = "Recharger l'interface pour appliquer le theme ?",
     THEME_PENDING         = "Actif apres rechargement de l'interface.",
     QUEUE_EMPTY        = "Aucune mascotte a monter",
+    QUEUE_ADD_ALL      = "Tout ajouter",
+    QUEUE_ADD_ALL_TIP  = "Ajoute toutes les mascottes possedees de niveau inferieur a %d a la file d'XP.",
+    QUEUE_ADD_ALL_CONFIRM = "Ajouter toutes les mascottes de niveau inferieur a %d a la file d'XP ?",
+    QUEUE_ADD_ALL_DONE    = "%d mascotte(s) ajoutee(s) a la file d'XP.",
 
     LEVELFILTER_MAX    = "Uniquement les mascottes niveau 25",
     LEVELFILTER_NOTMAX = "Mascottes a monter (pas niveau 25)",

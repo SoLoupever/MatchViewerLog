@@ -9,7 +9,7 @@ local addonName, ns = ...
 local OptionsPanel = ns.RegisterModule("OptionsPanel", {})
 ns.OptionsPanel = OptionsPanel
 
-local container, sortBtn, nbCheck, xpBtn, baseCheck, themeBtn, themeNote
+local container, sortBtn, nbCheck, xpBtn, xpAddAllBtn, baseCheck, themeBtn, themeNote
 -- Controles injectes par un compagnon (ns.optionControls) : frames deja poses
 -- + ancre du dernier, pour empiler le suivant en dessous.
 local extraCtrls, extraAnchor = {}, nil
@@ -44,6 +44,18 @@ StaticPopupDialogs["MATCHVIEWERLOG_THEME_RELOAD"] = {
     text = ns.L("THEME_RELOAD_PROMPT"),
     button1 = YES, button2 = NO,
     OnAccept = function() (C_UI and C_UI.Reload or ReloadUI)() end,
+    timeout = 0, whileDead = true, hideOnEscape = true,
+}
+
+-- File d'XP : ajout de toutes les mascottes < niveau max, apres confirmation.
+StaticPopupDialogs["MATCHVIEWERLOG_QUEUE_ADD_ALL"] = {
+    text = string.format(ns.L("QUEUE_ADD_ALL_CONFIRM"), ns.MAX_PET_LEVEL),
+    button1 = YES, button2 = NO,
+    OnAccept = function()
+        if not ns.Teams then return end
+        local n = ns.Teams.QueueAddAllBelowMax()
+        print("|cff4da6ffMVL|r " .. string.format(ns.L("QUEUE_ADD_ALL_DONE"), n))
+    end,
     timeout = 0, whileDead = true, hideOnEscape = true,
 }
 
@@ -127,10 +139,22 @@ local function Build(panel)
         end)
     end)
 
+    xpAddAllBtn = ns.Style.Button(container, ns.L("QUEUE_ADD_ALL"), 100, 24)
+    xpAddAllBtn:SetPoint("TOPLEFT", xpBtn, "BOTTOMLEFT", 0, -8)
+    xpAddAllBtn:SetPoint("RIGHT", container, "RIGHT", -2, 0)
+    xpAddAllBtn:SetScript("OnClick", function() StaticPopup_Show("MATCHVIEWERLOG_QUEUE_ADD_ALL") end)
+    xpAddAllBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(ns.L("QUEUE_ADD_ALL"), 1, 1, 1)
+        GameTooltip:AddLine(string.format(ns.L("QUEUE_ADD_ALL_TIP"), ns.MAX_PET_LEVEL), nil, nil, nil, true)
+        GameTooltip:Show()
+    end)
+    xpAddAllBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+
     -- Afficher les mascottes renommees avec leur nom de base.
     baseCheck = CreateFrame("CheckButton", nil, container, "UICheckButtonTemplate")
     baseCheck:SetSize(24, 24)
-    baseCheck:SetPoint("TOPLEFT", xpBtn, "BOTTOMLEFT", -2, -16)
+    baseCheck:SetPoint("TOPLEFT", xpAddAllBtn, "BOTTOMLEFT", -2, -16)
     baseCheck.label = baseCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     baseCheck.label:SetPoint("LEFT", baseCheck, "RIGHT", 2, 0)
     baseCheck.label:SetPoint("RIGHT", container, "RIGHT", -2, 0)
