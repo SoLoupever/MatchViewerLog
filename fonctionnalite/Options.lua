@@ -24,7 +24,9 @@ ns.Options = Options
 -- baseName : afficher les mascottes renommees avec leur nom de base
 --   (le nom personnalise est ignore dans les listes).
 -- theme : "mvl" (defaut actuel) | "blizzard" ; applique au rechargement (ns.Theme).
-local DEFAULTS = { sort = "level_name", nonBattleLast = false, xpPick = "closest25", baseName = false, theme = "mvl" }
+-- blizzardJournal : true = journal Blizzard par defaut au lieu de MVL (hook/JournalSwitch).
+local DEFAULTS = { sort = "level_name", nonBattleLast = false, xpPick = "closest25", baseName = false, theme = "mvl",
+    blizzardJournal = false }
 
 function Options.Get(key)
     local o = ns.DB and ns.DB.settings and ns.DB.settings.options
@@ -37,6 +39,7 @@ function Options.Set(key, val)
     if not (ns.DB and ns.DB.settings) then return end
     ns.DB.settings.options = ns.DB.settings.options or {}
     ns.DB.settings.options[key] = val
+    if key == "blizzardJournal" then return end   -- pas de re-tri ni de refresh
     -- ROSTER_REFRESH : la liste de gauche (tri). MVL_OPTIONS_CHANGED : les autres
     -- consommateurs (ex: File d'XP a droite) sans re-trier la gauche pour rien.
     if key ~= "theme" then ns.Fire("ROSTER_REFRESH") end

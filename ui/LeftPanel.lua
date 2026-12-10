@@ -194,6 +194,7 @@ local function Build()
     search:SetHeight(24)
     search:SetPoint("TOPLEFT", 8, -8)
     search:SetPoint("TOPRIGHT", -8, -8)
+    ns.Frame.search = search
 
     -- Trait de separation entre les filtres (TypeBar) et la liste.
     local sep = left:CreateTexture(nil, "ARTWORK")

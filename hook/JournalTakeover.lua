@@ -40,7 +40,8 @@ local function Install()
     f.__journalMode = true
 
     -- Affichee une seule fois : la visibilite effective suit desormais PetJournal.
-    f:Show()
+    -- Sauf si le joueur a choisi le journal Blizzard (hook/JournalSwitch).
+    if not ns.Options.Get("blizzardJournal") then f:Show() end
 end
 
 if C_AddOns and C_AddOns.IsAddOnLoaded("Blizzard_Collections") and _G.PetJournal then

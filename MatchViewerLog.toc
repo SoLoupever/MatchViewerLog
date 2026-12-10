@@ -77,4 +77,6 @@ ui\OptionsPanel.lua
 
 ## -- PRISE EN CHARGE DU JOURNAL BLIZZARD --
 hook\JournalTakeover.lua
+hook\JournalFilterDropdown.lua
+hook\JournalSwitch.lua
 hook\NewPetSelect.lua
