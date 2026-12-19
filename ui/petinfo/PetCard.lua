@@ -21,7 +21,7 @@ local MID_H, PORTRAIT_W = 104, 96
 local CELL_H, CELL_GAP = 32, 4
 local CELL_W = (W - PAD * 2 - 6) / 2
 local ROW_LABEL_W = 100
-local DIM = "|cff9e9eab"
+local SKY = "|cff87ceeb"
 
 local card
 local showDesc = false
@@ -417,7 +417,7 @@ local function Render(anchor, speciesID, petID)
     local d = {
         owned = petID ~= nil, level = level, description = description or "",
         wrapped = petID and ns.PetUnwrap.Needs(petID) or false,
-        source = (sourceText and sourceText ~= "") and sourceText:gsub("|c%x%x%x%x%x%x%x%x", DIM) or nil,
+        source = (sourceText and sourceText ~= "") and sourceText:gsub("|c%x%x%x%x%x%x%x%x", SKY) or nil,
     }
     d.abilList, d.levelList = C_PetJournal.GetPetAbilityList(speciesID)
 
@@ -440,7 +440,7 @@ local function Render(anchor, speciesID, petID)
         local parts = {}
         for b, n in pairs(col.breeds) do parts[#parts + 1] = b .. (n > 1 and (" x" .. n) or "") end
         table.sort(parts)
-        d.collected = col.total .. (#parts > 0 and (" " .. DIM .. "(" .. table.concat(parts, ", ") .. ")|r") or "")
+        d.collected = col.total .. (#parts > 0 and (" " .. SKY .. "(" .. table.concat(parts, ", ") .. ")|r") or "")
     else
         card.name:SetTextColor(0.7, 0.7, 0.7)
         card.qLabel:Hide(); card.bLabel:Hide(); card.qValue:Hide(); card.bValue:Hide(); card.statSep:Hide()
