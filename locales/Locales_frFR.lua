@@ -106,7 +106,6 @@ ns._locales.frFR = {
     SLOT_IGNORED         = "Ignore",
 
     MENU_EDIT_CAT        = "Modifier la categorie",
-    MENU_RESET_CAT_NAME  = "Reinitialiser le nom par defaut",
     MENU_DELETE_CAT      = "Supprimer la categorie",
     MENU_EDIT_TEAM       = "Modifier la team (charger)",
     MENU_RENAME_TEAM     = "Renommer / categorie",

@@ -106,7 +106,6 @@ ns._locales.ruRU = {
     SLOT_IGNORED         = "Игнорируется",
 
     MENU_EDIT_CAT        = "Изменить категорию",
-    MENU_RESET_CAT_NAME  = "Сбросить название",
     MENU_DELETE_CAT      = "Удалить категорию",
     MENU_EDIT_TEAM       = "Изменить команду (загрузить)",
     MENU_RENAME_TEAM     = "Переименовать / категория",

@@ -108,7 +108,6 @@ ns._locales.enUS = {
     SLOT_IGNORED         = "Ignored",
 
     MENU_EDIT_CAT        = "Edit category",
-    MENU_RESET_CAT_NAME  = "Reset to default name",
     MENU_DELETE_CAT      = "Delete category",
     MENU_EDIT_TEAM       = "Edit team (load)",
     MENU_RENAME_TEAM     = "Rename / category",

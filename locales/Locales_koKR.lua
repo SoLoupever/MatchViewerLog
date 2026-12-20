@@ -108,7 +108,6 @@ ns._locales.koKR = {
     SLOT_IGNORED         = "무시",
 
     MENU_EDIT_CAT        = "카테고리 편집",
-    MENU_RESET_CAT_NAME  = "기본 이름으로 초기화",
     MENU_DELETE_CAT      = "카테고리 삭제",
     MENU_EDIT_TEAM       = "팀 편집 (불러오기)",
     MENU_RENAME_TEAM     = "이름 변경 / 카테고리",

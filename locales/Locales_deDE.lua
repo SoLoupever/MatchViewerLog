@@ -108,7 +108,6 @@ ns._locales.deDE = {
     SLOT_IGNORED         = "Ignoriert",
 
     MENU_EDIT_CAT        = "Kategorie bearbeiten",
-    MENU_RESET_CAT_NAME  = "Auf Standardnamen zurücksetzen",
     MENU_DELETE_CAT      = "Kategorie löschen",
     MENU_EDIT_TEAM       = "Team bearbeiten (laden)",
     MENU_RENAME_TEAM     = "Umbenennen / Kategorie",

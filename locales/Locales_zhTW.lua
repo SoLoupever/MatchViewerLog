@@ -108,7 +108,6 @@ ns._locales.zhTW = {
     SLOT_IGNORED         = "忽略",
 
     MENU_EDIT_CAT        = "編輯分類",
-    MENU_RESET_CAT_NAME  = "重設為預設名稱",
     MENU_DELETE_CAT      = "刪除分類",
     MENU_EDIT_TEAM       = "編輯隊伍（載入）",
     MENU_RENAME_TEAM     = "重新命名 / 分類",

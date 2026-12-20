@@ -14,7 +14,7 @@ local MAX_LINES = 12
 
 local function CatInfo(t)
     local c = ns.Cats and t.category and ns.Cats.GetByID(t.category)
-    local name = c and c.name or ns.L("CAT_NONE")
+    local name = ns.Cats.DisplayName(c)
     local color = c and c.color or "9d9d9d"
     return name, color
 end

@@ -200,7 +200,7 @@ end
 function TeamShare.EncodeCategory(catID, includeBreed, includeNotes)
     local cat = ns.Cats and ns.Cats.GetByID(catID)
     if not cat then return nil end
-    local lines = { "CN " .. b64enc(cat.name or ""), "CC " .. (cat.color or "") }
+    local lines = { "CN " .. b64enc(ns.Cats.DisplayName(cat)), "CC " .. (cat.color or "") }
     for _, t in ipairs(ns.Cats.TeamsIn(catID)) do
         local payload = TeamShare.BuildPayloadFromTeam(t, includeBreed, includeNotes)
         lines[#lines + 1] = "MVL1"

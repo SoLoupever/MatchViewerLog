@@ -18,7 +18,7 @@ local function CatLabel(id)
     if not id or id == NONE then return ns.L("TEAMDLG_NO_CATEGORY") end
     local c = ns.Cats and ns.Cats.GetByID(id)
     if not c then return ns.L("TEAMDLG_NO_CATEGORY") end
-    return "|cff" .. (c.color or "ffd200") .. (c.name or "?") .. "|r"
+    return "|cff" .. (c.color or "ffd200") .. ns.Cats.DisplayName(c) .. "|r"
 end
 
 -- Selecteur de categorie reutilisable. Le menu liste "aucune" + les
@@ -43,7 +43,7 @@ function TD.MakeCategoryPicker(parent)
             for _, c in ipairs(ns.Cats and ns.Cats.List() or {}) do
                 -- group:none deja couvert par l'entree "Aucune categorie" ci-dessus.
                 if c.id ~= "group:favorites" and c.id ~= NONE then
-                    root:CreateButton("|cff" .. (c.color or "ffd200") .. (c.name or "?") .. "|r", function()
+                    root:CreateButton("|cff" .. (c.color or "ffd200") .. ns.Cats.DisplayName(c) .. "|r", function()
                         self:SetCategory(c.id)
                     end)
                 end

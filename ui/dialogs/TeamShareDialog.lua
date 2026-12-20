@@ -184,7 +184,7 @@ local function ComposeCategorySummary(catID)
     local cat = ns.Cats and ns.Cats.GetByID(catID)
     local teams = ns.Cats and ns.Cats.TeamsIn(catID) or {}
     local lines = { string.format("|cff%s%s|r  (%d)",
-        (cat and cat.color) or "ffd200", (cat and cat.name) or "?", #teams) }
+        (cat and cat.color) or "ffd200", ns.Cats.DisplayName(cat), #teams) }
     for _, t in ipairs(teams) do lines[#lines + 1] = "- " .. (t.name or "?") end
     return table.concat(lines, "\n")
 end
@@ -398,7 +398,8 @@ function TeamShare.OpenImportCategory(existingCategoryID)
         end
         local catID, imported, missing = TeamShare.ApplyCategoryPayload(catPayload, dlg.catID)
         if catID then
-            local catName = (ns.Cats and ns.Cats.GetByID(catID) and ns.Cats.GetByID(catID).name) or catPayload.name
+            local catObj = ns.Cats and ns.Cats.GetByID(catID)
+            local catName = catObj and ns.Cats.DisplayName(catObj) or catPayload.name
             dlg.summary:SetText(ComposeCategorySummary(catID))
             dlg.scriptFS:SetText("|cff40e040" .. string.format(ns.L("IMPORT_CAT_DONE"), imported, catName) .. "|r")
             if missing and missing > 0 then

@@ -91,31 +91,29 @@ function Cats.GetByID(id)
     end
 end
 
--- Modifie nom/couleur d'une categorie. Nom protege pour les deux categories
--- virtuelles reservees : Favoris et Aucune categorie ne peuvent pas etre
--- renommees (seule leur couleur reste modifiable), pour rester repérables
--- (cf. le cas vecu : "Aucune categorie" renommee "Pex" -> plus reconnaissable).
-local PROTECTED_NAME = { ["group:favorites"] = true, ["group:none"] = true }
+-- Favoris et Aucune categorie : reservees (nom localise a l'affichage,
+-- non renommables, non supprimables).
 local DEFAULT_NAME_KEY = { ["group:favorites"] = "CAT_FAVORITES", ["group:none"] = "CAT_NONE" }
 
 function Cats.IsNameLocked(id)
-    return PROTECTED_NAME[id] == true
+    return DEFAULT_NAME_KEY[id] ~= nil
 end
 
--- Pour les comptes ayant deja renomme Favoris/Aucune categorie avant le
--- verrou ci-dessus : remet le nom par defaut de la locale courante.
-function Cats.ResetName(id)
-    local key = DEFAULT_NAME_KEY[id]
-    local c = Cats.GetByID(id)
-    if not c or not key then return end
-    c.name = ns.L(key)
-    ns.Fire("CATS_CHANGED")
+function Cats.IsDeletable(id)
+    return DEFAULT_NAME_KEY[id] == nil
+end
+
+-- Nom affiche : localise pour les categories reservees, nom stocke sinon.
+function Cats.DisplayName(c)
+    if not c then return ns.L("CAT_NONE") end
+    local key = DEFAULT_NAME_KEY[c.id]
+    return key and ns.L(key) or c.name or "?"
 end
 
 function Cats.Update(id, name, color)
     local c = Cats.GetByID(id)
     if not c then return end
-    if name and name ~= "" and not PROTECTED_NAME[id] then c.name = name end
+    if name and name ~= "" and not DEFAULT_NAME_KEY[id] then c.name = name end
     if color then c.color = color end
     ns.Fire("CATS_CHANGED")
 end
@@ -123,6 +121,7 @@ end
 -- Supprime une categorie. Ses equipes repassent en "aucune categorie"
 -- (group:none), sauf withTeams : elles sont supprimees avec.
 function Cats.Delete(id, withTeams)
+    if not Cats.IsDeletable(id) then return end
     local list = ns.DB.categories.list
     if not list then return end
     local idx

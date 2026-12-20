@@ -101,7 +101,7 @@ function CD.Open(id)
     if id then
         local c = ns.Cats.GetByID(id)
         dlg.title:SetText(ns.L("CATDLG_EDIT"))
-        dlg.edit:SetText(c and c.name or "")
+        dlg.edit:SetText(c and ns.Cats.DisplayName(c) or "")
         dlg.selHex = (c and c.color) or "ffd200"
     else
         dlg.title:SetText(ns.L("CATDLG_CREATE"))

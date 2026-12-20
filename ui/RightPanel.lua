@@ -103,7 +103,7 @@ local function SetRow(row, item)
         ns.Style.SetFoldIcon(row.arrow, expanded[item.cat.id])
         row.name:SetPoint("LEFT", row.arrow, "RIGHT", 6, 0)
         row.name:SetPoint("RIGHT", row.count, "LEFT", -6, 0)
-        row.name:SetText("|cff" .. (item.cat.color or "ffd200") .. (item.cat.name or "?") .. "|r")
+        row.name:SetText("|cff" .. (item.cat.color or "ffd200") .. ns.Cats.DisplayName(item.cat) .. "|r")
         row.count:SetText(tostring(ns.Cats.CountTeams(item.cat.id)))
         row.count:Show()
         row._type, row.catID, row.team, row.tgtKey, row.petID = "cat", item.cat.id, nil, nil, nil
@@ -240,13 +240,6 @@ local function AcquireRow(parent, i)
             root:CreateButton(ns.L("MENU_EDIT_CAT"), function()
                 if ns.CategoryDialog then ns.CategoryDialog.Open(self.catID) end
             end)
-            -- Comptes ayant renomme Favoris/Aucune categorie avant le verrou
-            -- de nom : option dediee pour revenir au nom par defaut.
-            if ns.Cats and ns.Cats.IsNameLocked(self.catID) then
-                root:CreateButton(ns.L("MENU_RESET_CAT_NAME"), function()
-                    ns.Cats.ResetName(self.catID)
-                end)
-            end
             -- Importer une team directement dans cette categorie (pre-remplie).
             root:CreateButton(ns.L("MENU_IMPORT_TEAM"), function()
                 if ns.TeamShare then ns.TeamShare.OpenImport(self.catID) end
@@ -254,9 +247,11 @@ local function AcquireRow(parent, i)
             root:CreateButton(ns.L("MENU_EXPORT_CAT"), function()
                 if ns.TeamShare then ns.TeamShare.OpenExportCategory(self.catID) end
             end)
-            root:CreateButton(ns.L("MENU_DELETE_CAT"), function()
-                if ns.DeleteCategoryDialog then ns.DeleteCategoryDialog.Open(self.catID) end
-            end)
+            if ns.Cats.IsDeletable(self.catID) then
+                root:CreateButton(ns.L("MENU_DELETE_CAT"), function()
+                    if ns.DeleteCategoryDialog then ns.DeleteCategoryDialog.Open(self.catID) end
+                end)
+            end
         end)
     end
     local function TeamMenu(self)

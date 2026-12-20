@@ -108,7 +108,6 @@ ns._locales.itIT = {
     SLOT_IGNORED         = "Ignorato",
 
     MENU_EDIT_CAT        = "Modifica categoria",
-    MENU_RESET_CAT_NAME  = "Ripristina nome predefinito",
     MENU_DELETE_CAT      = "Elimina categoria",
     MENU_EDIT_TEAM       = "Modifica squadra (carica)",
     MENU_RENAME_TEAM     = "Rinomina / categoria",

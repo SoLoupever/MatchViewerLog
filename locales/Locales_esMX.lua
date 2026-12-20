@@ -106,7 +106,6 @@ ns._locales.esMX = {
     SLOT_IGNORED         = "Ignorada",
 
     MENU_EDIT_CAT        = "Editar categoría",
-    MENU_RESET_CAT_NAME  = "Restablecer nombre predeterminado",
     MENU_DELETE_CAT      = "Borrar categoría",
     MENU_EDIT_TEAM       = "Editar equipo (cargar)",
     MENU_RENAME_TEAM     = "Renombrar / categoría",

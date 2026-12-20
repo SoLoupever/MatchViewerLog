@@ -108,7 +108,6 @@ ns._locales.ptBR = {
     SLOT_IGNORED         = "Ignorado",
 
     MENU_EDIT_CAT        = "Editar categoria",
-    MENU_RESET_CAT_NAME  = "Restaurar nome padrão",
     MENU_DELETE_CAT      = "Excluir categoria",
     MENU_EDIT_TEAM       = "Editar equipe (carregar)",
     MENU_RENAME_TEAM     = "Renomear / categoria",
