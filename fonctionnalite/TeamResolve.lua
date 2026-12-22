@@ -65,10 +65,13 @@ end
 -- filtres. nil si l'espece n'est pas collectee, OU si elle l'est mais pas
 -- dans le breed exact demande -> l'appelant traite ca comme "non possede"
 -- (meme circuit que TeamShare.ApplyPayload/ResolveTeamUnowned).
-function Teams.FindOwnedPet(speciesID, breedStr)
+-- listOnly : ne pas toucher aux filtres. Requis depuis un handler de
+-- PET_JOURNAL_LIST_UPDATE, sinon l'event se relance en boucle.
+function Teams.FindOwnedPet(speciesID, breedStr, listOnly)
     if not speciesID then return nil end
     local collected = C_PetJournal.GetNumCollectedInfo(speciesID)
     if not collected or collected <= 0 then return nil end
+    if listOnly then return ScanForOwned(speciesID, breedStr) end
     return ScanForOwned(speciesID, breedStr)
         or Teams.WithUnfilteredJournal(ScanForOwned, speciesID, breedStr)
 end
@@ -82,7 +85,7 @@ local function ResolveTeamUnowned(t)
     for i = 1, 3 do
         local u = t.unowned[i]
         if u and u.species then
-            local pid = Teams.FindOwnedPet(u.species, u.breed)
+            local pid = Teams.FindOwnedPet(u.species, u.breed, true)
             if pid then
                 t.pets = t.pets or {}
                 t.pets[i] = pid
