@@ -12,6 +12,29 @@ local TeamShare = ns.TeamShare
 -- une seule frame reutilisee, mode export / import / exportCat / importCat.
 local dlg, RefreshExportCode, RefreshExportCategoryCode
 
+local function ShowDetected()
+    if not (dlg.mode == "import" or dlg.mode == "importCat") then return end
+    local text = dlg.edit:GetText()
+    dlg.scriptFS:SetText("")
+    if not text:find("%S") then dlg.detectFS:SetText(""); return end
+
+    local isCat = dlg.mode == "importCat"
+    local kind, data = ns.ImportDetect[isCat and "Category" or "Team"](text)
+    local color, msg = "40e040"
+    if kind == "mvl" then
+        msg = ns.L("IMPORT_DETECT_MVL")
+    elseif kind == "xufu" then
+        msg = isCat and ns.L("IMPORT_DETECT_XUFU_N"):format(#data) or ns.L("IMPORT_DETECT_XUFU")
+    elseif kind == "isCategory" then
+        color, msg = "ffd200", ns.L("IMPORT_DETECT_IS_CAT")
+    elseif kind == "isTeam" then
+        color, msg = "ffd200", ns.L("IMPORT_DETECT_IS_TEAM")
+    else
+        color, msg = "ff6060", ns.L("IMPORT_BAD_CODE")
+    end
+    dlg.detectFS:SetText("|cff" .. color .. msg .. "|r")
+end
+
 local function EnsureDlg()
     if dlg then return dlg end
     dlg = CreateFrame("Frame", "MatchViewerLogShareDialog", UIParent, "BackdropTemplate")
@@ -62,25 +85,15 @@ local function EnsureDlg()
     dlg.catNameEdit:SetPoint("RIGHT", dlg, "RIGHT", -16, 0)
     dlg.catNameEdit:Hide()
 
-    -- Case "xufu" (mode import / importCat) : la chaine collee est un ou
-    -- plusieurs codes d'equipe Rematch (xufu.gg) a convertir, pas un code
-    -- MVL. Libelle/infobulle changent selon le mode (dlg.xufuTipKey).
-    dlg.xufu = CreateFrame("CheckButton", nil, dlg, "UICheckButtonTemplate")
-    dlg.xufu:SetSize(22, 22); dlg.xufu:SetPoint("TOPLEFT", 14, -100)
-    dlg.xufu.text = dlg.xufu:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    dlg.xufu.text:SetPoint("LEFT", dlg.xufu, "RIGHT", 2, 0)
-    dlg.xufu:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(ns.L(dlg.xufuTipKey or "IMPORT_XUFU_TIP"), nil, nil, nil, nil, true)
-        GameTooltip:Show()
-    end)
-    dlg.xufu:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- Format detecte du code colle (modes import).
+    dlg.detectFS = dlg:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    dlg.detectFS:SetPoint("TOPLEFT", 16, -105); dlg.detectFS:SetPoint("RIGHT", dlg, "RIGHT", -16, 0)
+    dlg.detectFS:SetJustifyH("LEFT"); dlg.detectFS:SetWordWrap(false)
 
     -- Case "breed" (mode export) : inclure le breed exact des mascottes dans
     -- le code (l'import chez le destinataire devient strict sur le breed) ou
     -- non (breed "0" ecrit, import tolerant par rarete/niveau, comme avant
-    -- cette case). Meme emplacement que la case xufu : jamais visibles ensemble
-    -- (import vs export). Decochee par defaut, reinitialisee a chaque ouverture.
+    -- cette case). Decochee par defaut, reinitialisee a chaque ouverture.
     dlg.breedChk = CreateFrame("CheckButton", nil, dlg, "UICheckButtonTemplate")
     dlg.breedChk:SetSize(22, 22); dlg.breedChk:SetPoint("TOPLEFT", 14, -100)
     dlg.breedChk.text = dlg.breedChk:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -128,6 +141,10 @@ local function EnsureDlg()
     edit:SetFontObject("ChatFontNormal"); edit:SetWidth(360)
     edit:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     edit:SetScript("OnEditFocusGained", function(self) if dlg.mode == "export" then self:HighlightText() end end)
+    local detect = ns.Coalesce(ShowDetected)
+    edit:SetScript("OnTextChanged", function(_, userInput)
+        if userInput and (dlg.mode == "import" or dlg.mode == "importCat") then detect() end
+    end)
     sf:SetScrollChild(edit)
     dlg.edit = edit
 
@@ -155,6 +172,9 @@ local function ComposeSummary()
                 lines[i] = string.format("%d. |cff8fd3ff%s|r", i, ns.L("SLOT_RANDOM_XP"))
             else
                 local tn = _G["BATTLE_PET_NAME_" .. t] or ("#" .. t)
+                if t == 0 then tn = ns.L("RAND_ANY_TYPE") end
+                local lvl = c.randomLevel[i]
+                if lvl then tn = tn .. " " .. ns.L("RAND_LEVEL_SHORT"):format(lvl) end
                 lines[i] = string.format("%d. |cff8fd3ff%s : %s|r", i, ns.L("SLOT_RANDOM"), tn)
             end
         elseif c.special[i] then
@@ -214,7 +234,7 @@ end
 local function HideModeFields()
     dlg.catLabel:Hide(); if dlg.picker then dlg.picker:Hide() end
     dlg.catNameLabel:Hide(); dlg.catNameEdit:Hide()
-    if dlg.xufu then dlg.xufu:Hide() end
+    dlg.detectFS:SetText("")
     if dlg.breedChk then dlg.breedChk:Hide() end
     if dlg.notesChk then dlg.notesChk:Hide() end
 end
@@ -262,14 +282,6 @@ function TeamShare.OpenImport(categoryID)
     HideModeFields()
     dlg.catLabel:SetText(ns.L("TEAMDLG_CATEGORY")); dlg.catLabel:Show()
     if dlg.picker then dlg.picker:SetCategory(categoryID or "group:none"); dlg.picker:Show() end
-    -- Case de conversion visible seulement si un convertisseur de chaine est
-    -- present (MatchViewerLog_Converter). Sans lui, seul le code MVL natif est lu.
-    if dlg.xufu then
-        dlg.xufuTipKey = "IMPORT_XUFU_TIP"
-        dlg.xufu.text:SetText(ns.L("IMPORT_XUFU_LABEL"))
-        dlg.xufu:SetChecked(false)
-        dlg.xufu:SetShown(ns.stringImporters and #ns.stringImporters > 0)
-    end
     dlg.title:SetText(ns.L("IMPORT_TITLE"))
     dlg.summary:SetText("")
     dlg.scriptFS:SetText("")
@@ -278,16 +290,9 @@ function TeamShare.OpenImport(categoryID)
     dlg.action:SetText(ns.L("IMPORT_DO"))
     dlg.action:SetScript("OnClick", function()
         local text = dlg.edit:GetText()
-        local payload
-        if dlg.xufu and dlg.xufu:GetChecked() then
-            -- Convertisseurs fournis par MatchViewerLog_Converter (xufu/Rematch).
-            for _, fn in ipairs(ns.stringImporters or {}) do
-                local ok, p = pcall(fn, text)
-                if ok and p then payload = p; break end
-            end
-        else
-            payload = TeamShare.Decode(text)
-        end
+        local kind, payload = ns.ImportDetect.Team(text)
+        if kind == "isCategory" then ShowDetected(); return end
+        dlg.detectFS:SetText("")
         if not payload then
             dlg.scriptFS:SetText("|cffff6060" .. ns.L("IMPORT_BAD_CODE") .. "|r")
             return
@@ -340,7 +345,7 @@ function TeamShare.OpenExportCategory(catID)
     dlg:Show(); dlg:Raise()
 end
 
--- Importe une categorie entiere : code de categorie MVL, ou (case xufu)
+-- Importe une categorie entiere : code de categorie MVL, ou
 -- plusieurs codes Xufu colles a la suite. existingCategoryID optionnel :
 -- rejoint une categorie existante au lieu d'en creer une nouvelle (dans ce
 -- cas le champ nom est masque, inutile).
@@ -353,14 +358,6 @@ function TeamShare.OpenImportCategory(existingCategoryID)
         dlg.catNameLabel:SetText(ns.L("IMPORT_CAT_NAME_LABEL")); dlg.catNameLabel:Show()
         dlg.catNameEdit:SetText(""); dlg.catNameEdit:Show()
     end
-    -- Case de conversion visible seulement si un convertisseur "categorie"
-    -- est present (MatchViewerLog_Converter).
-    if dlg.xufu then
-        dlg.xufuTipKey = "IMPORT_XUFU_CAT_TIP"
-        dlg.xufu.text:SetText(ns.L("IMPORT_XUFU_CAT_LABEL"))
-        dlg.xufu:SetChecked(false)
-        dlg.xufu:SetShown(ns.categoryStringImporters and #ns.categoryStringImporters > 0)
-    end
     dlg.title:SetText(ns.L("IMPORT_CAT_TITLE"))
     dlg.summary:SetText("")
     dlg.scriptFS:SetText("")
@@ -369,28 +366,20 @@ function TeamShare.OpenImportCategory(existingCategoryID)
     dlg.action:SetText(ns.L("IMPORT_DO"))
     dlg.action:SetScript("OnClick", function()
         local text = dlg.edit:GetText()
+        local kind, data = ns.ImportDetect.Category(text)
+        if kind == "isTeam" then ShowDetected(); return end
+        dlg.detectFS:SetText("")
+        local typed = (dlg.catNameEdit:GetText() or ""):trim()
         local catPayload
-        if dlg.xufu and dlg.xufu:GetChecked() then
-            for _, fn in ipairs(ns.categoryStringImporters or {}) do
-                local ok, teams = pcall(fn, text)
-                if ok and teams and #teams > 0 then
-                    local name = dlg.catNameEdit:GetText()
-                    name = name and name:trim() or ""
-                    if name == "" and not dlg.catID then
-                        dlg.scriptFS:SetText("|cffff6060" .. ns.L("IMPORT_CAT_NEED_NAME") .. "|r")
-                        return
-                    end
-                    catPayload = { name = name, color = nil, teams = teams }
-                    break
-                end
+        if kind == "xufu" then
+            if typed == "" and not dlg.catID then
+                dlg.scriptFS:SetText("|cffff6060" .. ns.L("IMPORT_CAT_NEED_NAME") .. "|r")
+                return
             end
-        else
-            catPayload = TeamShare.DecodeCategory(text)
-            if catPayload then
-                local typedName = dlg.catNameEdit:GetText()
-                typedName = typedName and typedName:trim() or ""
-                if typedName ~= "" then catPayload.name = typedName end
-            end
+            catPayload = { name = typed, color = nil, teams = data }
+        elseif kind == "mvl" then
+            catPayload = data
+            if typed ~= "" then catPayload.name = typed end
         end
         if not catPayload then
             dlg.scriptFS:SetText("|cffff6060" .. ns.L("IMPORT_BAD_CODE") .. "|r")

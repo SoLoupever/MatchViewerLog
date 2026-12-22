@@ -3,7 +3,7 @@
 ## Notes: Convertisseur d'import pour MatchViewerLog : teams Rematch, codes Xufu et scripts tdBattlePetScript.
 ## Author: SoLoup_ever
 ## Version: 1.2.5.2
-## IconTexture: Interface\AddOns\MatchViewerLog\Logo_MVL.blp
+## IconTexture: Interface\AddOns\MatchViewerLog\assets\Logo_MVL.blp
 ## Dependencies: MatchViewerLog
 ## OptionalDeps: MatchScriptViewerLog, Rematch, tdBattlePetScript
 

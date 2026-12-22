@@ -3,7 +3,7 @@
 ## Notes: Gestionnaire de combats de mascottes.
 ## Author: SoLoup_ever
 ## Version: 1.2.5.2
-## IconTexture: Interface\AddOns\MatchViewerLog\Logo_MVL.blp
+## IconTexture: Interface\AddOns\MatchViewerLog\assets\Logo_MVL.blp
 ## SavedVariables: MatchViewerLogDB
 ## OptionalDeps: Rematch, BattlePetBreedID, Blizzard_Collections
 ## X-Curse-Project-ID:1668460
@@ -55,6 +55,7 @@ fonctionnalite\TeamCaging.lua
 fonctionnalite\Selection.lua
 fonctionnalite\PetUnwrap.lua
 fonctionnalite\TeamShare.lua
+fonctionnalite\ImportDetect.lua
 fonctionnalite\Options.lua
 fonctionnalite\Theme.lua
 fonctionnalite\JournalFilters.lua
@@ -74,6 +75,7 @@ ui\RightPanel.lua
 ui\UtilityBar.lua
 ui\BottomBar.lua
 ui\PetMenu.lua
+ui\RandomMenu.lua
 ui\petinfo\PetCard.lua
 ui\dialogs\CategoryDialog.lua
 ui\dialogs\DeleteCategoryDialog.lua
@@ -81,7 +83,9 @@ ui\dialogs\TeamDialog.lua
 ui\dialogs\TeamShareDialog.lua
 ui\dialogs\DiscordDialog.lua
 ui\dialogs\NotesDialog.lua
+ui\dialogs\RandomLevelDialog.lua
 ui\BattleNotesButton.lua
+ui\TargetPrompt.lua
 ui\OptionsPanel.lua
 
 ## -- PRISE EN CHARGE DU JOURNAL BLIZZARD --

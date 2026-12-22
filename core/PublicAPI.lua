@@ -69,8 +69,8 @@ local API = {
     end,
     -- Meilleure mascotte possedee pour un slot "aleatoire par type" (niveau
     -- puis rarete). Source unique partagee avec l'apercu du panneau central.
-    PickRandomPetOfType = function(typeIndex, excluded)
-        return ns.Teams and ns.Teams.PickRandomOfType(typeIndex, excluded)
+    PickRandomPetOfType = function(typeIndex, excluded, level)
+        return ns.Teams and ns.Teams.PickRandomOfType(typeIndex, excluded, level)
     end,
     -- Pet effectif par slot (fixes + aleatoires resolus, memoise). Source
     -- unique du deploiement : loadout MVL et compagnon posent les memes pets.
@@ -140,12 +140,12 @@ local API = {
     EnsureCategoriesIntegrity = function() if ns.Cats and ns.Cats.EnsureIntegrity then ns.Cats.EnsureIntegrity() end end,
     GetBreedName              = function(breedID) return ns.BREED_NAMES and ns.BREED_NAMES[breedID] end,
     -- Enregistre un convertisseur de chaine fn(text) -> payload (utilise par
-    -- la case xufu de la fenetre d'import).
+    -- la fenetre d'import).
     RegisterStringImporter    = function(fn)
         if type(fn) == "function" then ns.stringImporters[#ns.stringImporters + 1] = fn end
     end,
     -- Enregistre un convertisseur de chaine "categorie" fn(text) -> {payload,...}
-    -- (utilise par la case xufu du mode "Importer une categorie").
+    -- (mode "Importer une categorie").
     RegisterCategoryStringImporter = function(fn)
         if type(fn) == "function" then ns.categoryStringImporters[#ns.categoryStringImporters + 1] = fn end
     end,

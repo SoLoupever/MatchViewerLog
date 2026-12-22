@@ -203,6 +203,9 @@ local function ShowRandom(slot, i, t)
         return
     end
 
+    local level = ns.Teams.GetRandomLevel(i)
+    local randName = ns.L("SLOT_RANDOM")
+    if level then randName = randName .. " " .. ns.L("RAND_LEVEL_SHORT"):format(level) end
     -- type 0 = aleatoire tout type (import Rematch "random:0").
     local typeIndex = (t ~= 0) and t or nil
     if typeIndex and GetPetTypeTexture then
@@ -222,14 +225,15 @@ local function ShowRandom(slot, i, t)
         slot.level:SetText(info.level and ("|cffffd200" .. info.level .. "|r") or "")
         slot.breed:SetText(info.breed and (BREED_HEX .. info.breed .. "|r") or "")
         local q = info.rarity and ITEM_QUALITY_COLORS[info.rarity - 1]
-        slot.name:SetText(ns.L("SLOT_RANDOM"))
+        slot.name:SetText(randName)
         if q then slot.name:SetTextColor(q.r, q.g, q.b) else slot.name:SetTextColor(0.7, 0.85, 1) end
         slot.empty:Hide()
     else
         -- Aucune mascotte possedee de ce type : rien a previsualiser.
         slot.icon:Hide(); slot.level:SetText(""); slot.breed:SetText("")
-        slot.name:SetText(ns.L("SLOT_RANDOM")); slot.name:SetTextColor(0.7, 0.85, 1)
-        local label = typeIndex and TypeName(typeIndex) or ns.L("SLOT_RANDOM")
+        slot.name:SetText(randName); slot.name:SetTextColor(0.7, 0.85, 1)
+        local label = typeIndex and TypeName(typeIndex) or ns.L("RAND_ANY_TYPE")
+        if level then label = label .. " " .. ns.L("RAND_LEVEL_SHORT"):format(level) end
         slot.empty:SetText("|cff8fd3ff" .. label .. "|r"); slot.empty:Show()
     end
 end
@@ -426,7 +430,7 @@ local function MakeBox(parent, h)
     return b
 end
 
--- Clic gauche/depot = poser un pet ; clic droit = faire defiler le type aleatoire.
+-- Clic gauche/depot = poser un pet ; clic droit = menu des mascottes aleatoires.
 local function OnSlotClick(i, button)
     if button ~= "RightButton" and SpellIsTargeting() and C_PetJournal.SpellTargetBattlePet then
         local petID = ns.Teams.current.pets[i]
@@ -436,7 +440,7 @@ local function OnSlotClick(i, button)
         end
     end
     if button == "RightButton" then
-        ns.Teams.CycleRandom(i)
+        if ns.RandomMenu then ns.RandomMenu.Open(slots[i], i) end
     else
         OnSlotReceive(i)
     end

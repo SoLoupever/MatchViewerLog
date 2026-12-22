@@ -18,7 +18,7 @@ ns.Teams = Teams
 -- special[i] = "leveling"/"ignored" : slot Rematch sans petID exploitable
 -- (mascotte en montee de niveau ou emplacement volontairement ignore).
 -- Purement informatif pour l'affichage, ne remplace pas random.
-Teams.current = { pets = {}, abil = {}, abilAll = {}, random = {}, special = {}, unowned = {}, name = nil, category = nil, sourceTeamID = nil }
+Teams.current = { pets = {}, abil = {}, abilAll = {}, random = {}, randomLevel = {}, special = {}, unowned = {}, name = nil, category = nil, sourceTeamID = nil }
 
 -- Palier t : choix par defaut list[t], alternative list[t+3].
 local function ComputeAbil(petID)
@@ -43,6 +43,12 @@ end
 local function CaptureRandom()
     local c, out = Teams.current, {}
     for i = 1, 3 do out[i] = c.random[i] end
+    return out
+end
+
+local function CaptureRandomLevel()
+    local c, out = Teams.current, {}
+    for i = 1, 3 do out[i] = c.randomLevel[i] end
     return out
 end
 
@@ -105,14 +111,34 @@ end
 -- recherche) et ignore les mascottes non combattantes / revoquees.
 -- Appel direct : utiliser Teams.ResolveSlots pour un resultat stable (apercu
 -- et deploiement partagent le meme tirage).
-local function ScanOfType(typeIndex, excluded)
+-- Niveau d'un slot aleatoire : nombre (precis) ou texte "10-18" (plage).
+function Teams.LevelRange(level)
+    if type(level) == "number" then return level, level end
+    if type(level) == "string" then
+        local lo, hi = level:match("^(%d+)%-(%d+)$")
+        return tonumber(lo), tonumber(hi)
+    end
+end
+
+-- Bornes saisies -> valeur stockee (clampee et remise dans l'ordre).
+function Teams.MakeLevel(a, b)
+    a, b = a or b, b or a
+    if not a then return nil end
+    a = math.max(1, math.min(ns.MAX_PET_LEVEL, a))
+    b = math.max(1, math.min(ns.MAX_PET_LEVEL, b))
+    if a == b then return a end
+    return math.min(a, b) .. "-" .. math.max(a, b)
+end
+
+local function ScanOfType(typeIndex, excluded, lo, hi)
     local pool, bestLevel, bestRarity = {}, 0, 0
     local num = C_PetJournal.GetNumPets() or 0
     for i = 1, num do
         local pid, _, isOwned, _, level, _, isRevoked, _, _, petType, _, _, _, _, canBattle = C_PetJournal.GetPetInfoByIndex(i)
         if isOwned and pid and canBattle and not isRevoked
-            and (not excluded or not excluded[pid]) and (not typeIndex or petType == typeIndex) then
-            level = level or 0
+            and (not excluded or not excluded[pid]) and (not typeIndex or petType == typeIndex)
+            and (not lo or (level and level >= lo and level <= hi)) then
+            level = lo and 0 or level or 0   -- plage : toute mascotte dedans peut sortir
             local _, _, _, _, rarity = C_PetJournal.GetPetStats(pid)
             rarity = rarity or 0
             if level > bestLevel or (level == bestLevel and rarity > bestRarity) then
@@ -128,9 +154,10 @@ local function ScanOfType(typeIndex, excluded)
 end
 
 -- typeIndex nil/0 = tout type. excluded = table optionnelle {petID=true}.
-function Teams.PickRandomOfType(typeIndex, excluded)
+-- level = niveau ou plage (nil = plus haut niveau disponible).
+function Teams.PickRandomOfType(typeIndex, excluded, level)
     if typeIndex == 0 then typeIndex = nil end
-    return Teams.WithUnfilteredJournal(ScanOfType, typeIndex, excluded)
+    return Teams.WithUnfilteredJournal(ScanOfType, typeIndex, excluded, Teams.LevelRange(level))
 end
 
 -- Rang du sort dans son palier : 1 = list[t], 2 = list[t+3] (nil si inconnu).
@@ -216,34 +243,29 @@ function Teams.GetSpecialSlotType(i)
     return Teams.current.special[i]
 end
 
--- Clic droit sur un slot : fait defiler nil -> types 1..10 -> "XP aleatoire"
--- (pioche dans la file d'XP au deploiement) -> nil.
-function Teams.CycleRandom(i)
+-- Niveau demande par un slot aleatoire (nil = plus haut disponible).
+function Teams.GetRandomLevel(i)
+    return Teams.current.randomLevel[i]
+end
+
+-- kind : 0 (tout type), 1..10, ns.RANDOM_XP, ou nil (retire l'aleatoire).
+function Teams.SetRandom(i, kind, level)
     if i < 1 or i > 3 then return end
-    local cur = Teams.current.random[i]
-    local nextVal
-    if cur == nil then
-        nextVal = 1
-    elseif cur == ns.RANDOM_XP then
-        nextVal = nil
-    elseif type(cur) == "number" and cur < ns.NUM_PET_TYPES then
-        nextVal = cur + 1
-    else
-        nextVal = ns.RANDOM_XP   -- apres le dernier type
-    end
-    Teams.current.random[i] = nextVal
+    Teams.current.random[i] = kind
+    Teams.current.randomLevel[i] = (type(kind) == "number") and level or nil   -- nombre ou "lo-hi"
     ns.Fire("TEAM_LOADED")
 end
 
 function Teams.Load(team)
     local c = Teams.current
-    wipe(c.pets); wipe(c.abil); wipe(c.abilAll); wipe(c.random); wipe(c.special); wipe(c.unowned)
+    wipe(c.pets); wipe(c.abil); wipe(c.abilAll); wipe(c.random); wipe(c.randomLevel); wipe(c.special); wipe(c.unowned)
     for i = 1, 3 do
         c.pets[i] = team.pets and team.pets[i] or nil
         local def, all = ComputeAbil(c.pets[i])
         c.abilAll[i] = all
         c.abil[i] = (team.abil and team.abil[i]) or def
         c.random[i] = team.random and team.random[i] or nil
+        c.randomLevel[i] = team.randomLevel and team.randomLevel[i] or nil
         c.special[i] = team.special and team.special[i] or nil
         c.unowned[i] = team.unowned and team.unowned[i] or nil
     end
@@ -257,6 +279,7 @@ function Teams.SetSlot(i, petID)
     if i < 1 or i > 3 then return end
     Teams.current.pets[i] = petID
     Teams.current.random[i] = nil   -- un pet precis remplace l'aleatoire
+    Teams.current.randomLevel[i] = nil
     Teams.current.special[i] = nil  -- ... et remplace aussi un marqueur special
     Teams.current.unowned[i] = nil  -- ... et remplace un emplacement "non possede"
     Teams.current.abil[i], Teams.current.abilAll[i] = ComputeAbil(petID)
@@ -284,7 +307,7 @@ function Teams.Save(name, category)
     ns.DB.teams[id] = {
         id = id, name = name, pets = pets,
         abil = CaptureAbil(), random = CaptureRandom(), special = CaptureSpecial(),
-        unowned = CaptureUnowned(),
+        randomLevel = CaptureRandomLevel(), unowned = CaptureUnowned(),
         category = cat, target = target,
         source = "mvl", srcKey = (name or ""):lower() .. "|user:" .. id,
     }
@@ -308,6 +331,7 @@ function Teams.Replace()
     t.pets = pets
     t.abil = CaptureAbil()
     t.random = CaptureRandom()
+    t.randomLevel = CaptureRandomLevel()
     t.special = CaptureSpecial()
     t.unowned = CaptureUnowned()
     ns.Fire("TEAMS_CHANGED")
@@ -388,7 +412,7 @@ function Teams.CreateStored(data, silent)
     ns.DB.teams[id] = {
         id = id, name = data.name or "?",
         pets = data.pets or {}, abil = data.abil or {}, random = data.random, special = data.special,
-        unowned = data.unowned or {},
+        randomLevel = data.randomLevel, unowned = data.unowned or {},
         category = data.category or "group:none",
         target = (data.targets and data.targets[1]) or data.target or nil,
         targets = data.targets or nil,
@@ -406,7 +430,7 @@ function Teams.SaveState()
     for i = 1, 3 do pets[i] = c.pets[i] end
     ns.DB.settings.lastTeam = {
         pets = pets, abil = CaptureAbil(), random = CaptureRandom(), special = CaptureSpecial(),
-        unowned = CaptureUnowned(),
+        randomLevel = CaptureRandomLevel(), unowned = CaptureUnowned(),
         name = c.name, category = c.category, sourceTeamID = c.sourceTeamID,
     }
 end
@@ -416,13 +440,14 @@ function Teams.RestoreState()
     local s = ns.DB.settings.lastTeam
     if not s then return end
     local c = Teams.current
-    wipe(c.pets); wipe(c.abil); wipe(c.abilAll); wipe(c.random); wipe(c.special); wipe(c.unowned)
+    wipe(c.pets); wipe(c.abil); wipe(c.abilAll); wipe(c.random); wipe(c.randomLevel); wipe(c.special); wipe(c.unowned)
     for i = 1, 3 do
         c.pets[i] = s.pets and s.pets[i] or nil
         local _, all = ComputeAbil(c.pets[i])
         c.abilAll[i] = all
         c.abil[i] = (s.abil and s.abil[i]) or (all and { all[1], all[2], all[3] }) or nil
         c.random[i] = s.random and s.random[i] or nil
+        c.randomLevel[i] = s.randomLevel and s.randomLevel[i] or nil
         c.special[i] = s.special and s.special[i] or nil
         c.unowned[i] = s.unowned and s.unowned[i] or nil
     end

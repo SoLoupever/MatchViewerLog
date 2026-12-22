@@ -9,8 +9,7 @@ local addonName, ns = ...
 -- entre les marqueurs BEGIN/END, ressort en scriptBlob "code:" (relu par
 -- le hook d'import de MatchScriptViewerLog). Rien d'invente : tout vient
 -- du code source Rematch/TD fourni.
--- S'enregistre comme convertisseur de chaine aupres de MVL (la case xufu
--- de la fenetre d'import l'appelle).
+-- S'enregistre comme convertisseur de chaine aupres de MVL.
 -- ====================================================
 
 local MVL = ns.MVL
@@ -151,7 +150,6 @@ function Xufu.ParseMulti(text)
     return #payloads > 0 and payloads or nil
 end
 
--- Enregistrement aupres de MVL : la case xufu de la fenetre d'import (team
--- seule ou categorie) essaiera ces convertisseurs. Aucun couplage inverse.
+-- Enregistrement aupres de MVL (detection automatique a l'import).
 MVL.RegisterStringImporter(Xufu.Parse)
 MVL.RegisterCategoryStringImporter(Xufu.ParseMulti)

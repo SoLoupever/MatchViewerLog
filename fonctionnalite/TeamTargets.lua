@@ -14,7 +14,8 @@ local Teams = ns.Teams
 function Teams.CurrentTargetNpcID()
     if not (UnitExists("target") and not UnitIsPlayer("target")) then return nil end
     local guid = UnitGUID("target")
-    if not guid then return nil end
+    -- Identite masquee par le client (instances) : inexploitable.
+    if not guid or (issecretvalue and issecretvalue(guid)) then return nil end
     local unitType, _, _, _, _, npcID = strsplit("-", guid)
     if unitType ~= "Creature" and unitType ~= "Vehicle" then return nil end
     npcID = tonumber(npcID)
@@ -47,6 +48,7 @@ end
 -- Cache npcID -> nom (rempli quand on cible/survole un PNJ).
 function Teams.CacheNpcName(npcID, name)
     if not npcID or not name or not ns.DB then return end
+    if issecretvalue and issecretvalue(name) then return end
     ns.DB.settings.npcNames = ns.DB.settings.npcNames or {}
     ns.DB.settings.npcNames[npcID] = name
 end
