@@ -30,11 +30,42 @@ local function StoreCode(teamID, code)
     MSVL.StoreScriptCode(teamID, code)
 end
 
-function Import.Run(verbose)
+local function GetScripts()
     -- AceDB range les donnees sous .global (cle du fichier SavedVariables).
     local td = _G.TD_DB_BATTLEPETSCRIPT_GLOBAL
     local scripts = td and td.global and td.global.scripts
-    if type(scripts) ~= "table" then
+    return type(scripts) == "table" and scripts or nil
+end
+
+-- Nombre d'equipes Rematch ayant un script (memes replis que Run).
+function Import.Count()
+    local scripts, rematch = GetScripts(), _G.Rematch5SavedTeams
+    if not scripts or type(rematch) ~= "table" then return 0 end
+
+    local byName = {}
+    for _, t in pairs(rematch) do
+        if type(t) == "table" and t.name then
+            byName[t.name:lower()] = byName[t.name:lower()] or t
+        end
+    end
+
+    local seen, n = {}, 0
+    for _, bucket in ipairs({ scripts.Rematch or {}, scripts.Rematch4 or {} }) do
+        for scriptKey, data in pairs(bucket) do
+            if type(data) == "table" and type(data.code) == "string" and data.code ~= "" then
+                local rt = rematch[scriptKey]
+                if not (rt and rt.name) then rt = data.name and byName[data.name:lower()] end
+                local key = rt and TeamKey(rt.name, rt.pets)
+                if key and not seen[key] then seen[key] = true; n = n + 1 end
+            end
+        end
+    end
+    return n
+end
+
+function Import.Run(verbose)
+    local scripts = GetScripts()
+    if not scripts then
         if verbose then print("|cffa060ffMatchScriptViewerLog|r " .. ns.L("IMPORT_TD_NO_SOURCE")) end
         return 0, 0, 0
     end
@@ -103,7 +134,7 @@ ns.API.ImportTd = Import.Run
 
 -- Import automatique une seule fois (apres que MVL a charge ses equipes).
 local function AutoRun()
-    if not MSVL.IsImported() then
+    if not ns.modules.Import.Blocked() and not MSVL.IsImported() then
         if _G.TD_DB_BATTLEPETSCRIPT_GLOBAL then Import.Run(false) end
     end
 end

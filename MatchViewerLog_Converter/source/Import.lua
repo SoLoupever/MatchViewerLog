@@ -5,7 +5,7 @@ local addonName, ns = ...
 -- (globales chargees par l'addon quand il est actif). Anti-doublon par cle
 -- (nom + mascottes). Import AUTOMATIQUE a la connexion : aucune commande requise.
 -- Ecrit dans MatchViewerLogDB via l'API publique de MVL (aucun acces aux
--- internes de MatchViewerLog).
+-- internes de MatchViewerLog). Rien sans accord du joueur.
 -- ====================================================
 
 local MVL = ns.MVL
@@ -221,6 +221,44 @@ local function MigrateSpecialSlots(db)
     end
 end
 
+-- Nombre d'equipes Rematch distinctes (meme cle que l'import).
+function Import.Count()
+    local seen, n = {}, 0
+    for _, prefix in ipairs(SOURCES) do
+        local teams = _G[prefix .. "5SavedTeams"]
+        if type(teams) == "table" then
+            for _, t in pairs(teams) do
+                if type(t) == "table" and t.name then
+                    local key = TeamKey(t.name, t.pets)
+                    if not seen[key] then seen[key] = true; n = n + 1 end
+                end
+            end
+        end
+    end
+    return n
+end
+
+function Import.SetChoice(choice)
+    MVL.GetDB().settings.rematchImport = choice
+end
+
+-- "yes" / "no" / nil (pas encore demande).
+function Import.Choice()
+    local db = MVL.GetDB()
+    if not db.settings.rematchImport then
+        -- Import deja fait avant la popup : accord implicite.
+        for _, t in pairs(db.teams or {}) do
+            if t.source == "Rematch" then Import.SetChoice("yes"); break end
+        end
+    end
+    return db.settings.rematchImport
+end
+
+function Import.Blocked()
+    local choice = Import.Choice()
+    return choice == "no" or (not choice and Import.Count() > 0)
+end
+
 function Import.Run(verbose)
     local db = MVL.GetDB()
     db.categories = db.categories or {}
@@ -242,6 +280,7 @@ function Import.Run(verbose)
             if type(c.id) == "string" and c.id:find("^mvl:cat:") then kept[#kept + 1] = c end
         end
         db.categories.list = kept
+        Import.SetChoice("yes")
     end
 
     local totalC, totalT = 0, 0
@@ -313,7 +352,7 @@ ns.API.Diagnose      = Import.Diagnose
 -- ---- Import AUTOMATIQUE ----
 local ran = false
 local function AutoRun()
-    if ran then return end
+    if ran or Import.Choice() ~= "yes" then return end
     local any = false
     for _, p in ipairs(SOURCES) do if type(_G[p .. "5SavedTeams"]) == "table" then any = true end end
     if not any then return end   -- aucune source active : on retentera plus tard
@@ -326,7 +365,8 @@ ns.On("MVL_FRAME_READY", AutoRun)
 
 -- Corrige les teams deja importees meme si aucune source n'est chargee cette
 -- session (slots "random:N", 0 ou "ignored" restes coinces dans pets).
-ns.On("DB_READY", function()
+-- PLAYER_LOGIN : DB_READY est deja passe quand le Converter se charge.
+ns.RegisterWowEvent("PLAYER_LOGIN", function()
     local db = MVL.GetDB()
     if db and db.teams then
         MigrateRandomSlots(db)

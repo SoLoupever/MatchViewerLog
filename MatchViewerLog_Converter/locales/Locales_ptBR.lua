@@ -13,4 +13,8 @@ ns._locales.ptBR = {
     IMPORT_TD_NO_TEAMS  = "Nenhuma equipe MVL. Abra o MatchViewerLog primeiro.",
     IMPORT_TD_DONE      = "Scripts importados: %d associados de %d (%d sem equipe).",
     IMPORT_TD_ERRORS    = "%d script(s) com erros de sintaxe (verifique).",
+
+    PROMPT_TEAMS   = "Rematch: %d equipe(s) encontrada(s).",
+    PROMPT_SCRIPTS = "Sendo %d com script.",
+    PROMPT_ASK     = "Importar para o MatchViewerLog?\n(Mais tarde: /mvl import)",
 }

@@ -39,3 +39,4 @@ core\Init.lua
 source\Import.lua
 source\ImportXufu.lua
 source\ImportTd.lua
+source\ImportPrompt.lua

@@ -13,4 +13,8 @@ ns._locales.enUS = {
     IMPORT_TD_NO_TEAMS  = "No MVL teams. Open MatchViewerLog first.",
     IMPORT_TD_DONE      = "Scripts imported: %d matched of %d (%d without team).",
     IMPORT_TD_ERRORS    = "%d script(s) with syntax errors (please check).",
+
+    PROMPT_TEAMS   = "Rematch: %d team(s) found.",
+    PROMPT_SCRIPTS = "%d of them with a script.",
+    PROMPT_ASK     = "Import them into MatchViewerLog?\n(Later: /mvl import)",
 }

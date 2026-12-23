@@ -13,4 +13,8 @@ ns._locales.zhCN = {
     IMPORT_TD_NO_TEAMS  = "没有 MVL 队伍。请先打开 MatchViewerLog。",
     IMPORT_TD_DONE      = "脚本已导入：%d/%d匹配（%d无对应队伍）。",
     IMPORT_TD_ERRORS    = "%d个脚本存在语法错误（请检查）。",
+
+    PROMPT_TEAMS   = "Rematch：找到%d支队伍。",
+    PROMPT_SCRIPTS = "其中%d支带有脚本。",
+    PROMPT_ASK     = "要导入到 MatchViewerLog 吗？\n（稍后可用：/mvl import）",
 }

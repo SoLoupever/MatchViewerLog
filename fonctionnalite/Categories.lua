@@ -25,7 +25,7 @@ end
 
 local function EnsureSeed()
     local db = ns.DB.categories
-    if not db.list then
+    if not db.list or #db.list == 0 then
         db.list = DefaultCategories()
     end
     return db.list
@@ -35,7 +35,7 @@ function Cats.List()
     return EnsureSeed()
 end
 
--- Garantit que toute categorie referencee par une team existe dans la liste.
+-- Garantit les categories reservees et que toute categorie referencee par une team existe dans la liste.
 -- Sinon une team pointant vers une categorie absente (typiquement "group:none"
 -- apres un import ou la liste a ete reconstruite sans elle) n'est jamais dessinee
 -- par le panneau Teams (il ne parcourt que les categories de la liste) et devient
@@ -44,15 +44,22 @@ function Cats.EnsureIntegrity()
     local db = ns.DB and ns.DB.categories
     local teams = ns.DB and ns.DB.teams
     if not db or not teams then return end
-    db.list = db.list or {}
+    local added = not db.list or #db.list == 0
+    EnsureSeed()
     local have = {}
     for _, c in ipairs(db.list) do have[c.id] = true end
-    local added = false
+    -- Favoris et Aucune categorie : toujours presentes, en tete.
+    for i, def in ipairs(DefaultCategories()) do
+        if i <= 2 and not have[def.id] then
+            table.insert(db.list, i, def)
+            have[def.id] = true
+            added = true
+        end
+    end
     for _, t in pairs(teams) do
         local cid = t.category
-        if cid and cid ~= "group:favorites" and not have[cid] then
-            local name = (cid == "group:none") and ns.L("CAT_NONE") or cid
-            table.insert(db.list, { id = cid, name = name, color = "9d9d9d" })
+        if cid and not have[cid] then
+            table.insert(db.list, { id = cid, name = cid, color = "9d9d9d" })
             have[cid] = true
             added = true
         end
