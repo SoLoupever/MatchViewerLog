@@ -99,12 +99,18 @@ local function ImportSource(prefix, log)
     local keyToID = {}
     for id, t in pairs(db.teams) do if t.srcKey then keyToID[t.srcKey] = id end end
     local seen, named, added, backfilled = 0, 0, 0, 0
+    -- Notes des teams deja importees : une seule fois, pour ne pas
+    -- restaurer une note supprimee par le joueur.
+    local fillNotes = not db.settings.rematchNotes
     for _, t in pairs(teams) do
         seen = seen + 1
         if type(t) == "table" and t.name then
             named = named + 1
             local key = TeamKey(t.name, t.pets)
             local existingID = keyToID[key]
+            local notes = ns.SplitNotes(t.notes)
+            local existing = fillNotes and existingID and db.teams[existingID]
+            if existing and not existing.notes then existing.notes = notes end
 
             if not existingID then
                 db._teamCounter = (db._teamCounter or 0) + 1
@@ -147,6 +153,7 @@ local function ImportSource(prefix, log)
                     random   = random,
                     special  = special,
                     abil     = DecodeAbilFromTags(t.tags),
+                    notes    = notes,
                     category = t.groupID or "group:none",
                     target   = t.targets and t.targets[1] or nil,
                     targets  = t.targets and CopyTable(t.targets) or nil,
@@ -169,6 +176,8 @@ local function ImportSource(prefix, log)
             end
         end
     end
+
+    db.settings.rematchNotes = true
 
     if log then
         print(string.format("  %s : vus=%d nommes=%d ajoutes=%d rattrapes=%d cats=%d",

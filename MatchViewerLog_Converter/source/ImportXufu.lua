@@ -48,20 +48,6 @@ local function DecodeTag(tag)
     return "pet", { species = species, breed = MVL.GetBreedName(breedID) or "0", abil = DecodeAbil(tag, species) }
 end
 
--- Script tdBattlePetScript : entre les deux marqueurs, dans les notes.
-local BEGIN_MARK = "-----BEGIN PET BATTLE SCRIPT-----"
-local END_MARK   = "-----END PET BATTLE SCRIPT-----"
--- Recherche LITTERALE (les tirets des marqueurs sont des caracteres magiques
--- en pattern Lua : on utilise string.find en mode plain).
-local function ExtractScript(notes)
-    local _, b2 = notes:find(BEGIN_MARK, 1, true)
-    if not b2 then return nil end
-    local e1 = notes:find(END_MARK, b2 + 1, true)
-    local body = notes:sub(b2 + 1, e1 and (e1 - 1) or nil)
-    body = body:gsub("^%s+", ""):gsub("%s+$", "")
-    return body ~= "" and body or nil
-end
-
 -- Parse une chaine d'equipe Rematch (une seule equipe).
 -- Format : Nom:npc,npc:tag1:tag2:tag3:[P:...:][N:notes]  (les notes ont
 -- leurs sauts de ligne echappes en "\n" -> on les restaure).
@@ -100,13 +86,12 @@ function Xufu.Parse(text)
         if #targets > 0 then payload.targets = targets end
     end
 
-    -- Extras : on ne lit que les notes (N:...) pour en extraire le script.
-    -- Les preferences (P:...) ne sont pas transportees par le format MVL.
+    -- Extras : notes (N:...) et script embarque. Les preferences (P:...) ne sont pas transportees par le format MVL.
     if extras and extras ~= "" then
         local notes = extras:match("N:(.+)$")
         if notes then
-            notes = notes:gsub("\\n", "\n")
-            local script = ExtractScript(notes)
+            local script
+            payload.notes, script = ns.SplitNotes(notes)
             if script then payload.scriptBlob = "code:" .. script end
         end
     end
