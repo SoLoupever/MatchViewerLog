@@ -175,10 +175,11 @@ ns._locales.zhTW = {
     IMPORT_DETECT_IS_CAT = "分類代碼：請使用匯入分類",
     IMPORT_DETECT_IS_TEAM = "隊伍代碼：請使用匯入隊伍",
     RAND_FROM            = "等級",
+    RAND_MAX             = "最高（可選）",
     RAND_TO              = "至",
     RAND_HINT            = "「至」留空 = 指定等級",
     RAND_OK              = "確定",
     RAND_BREEDS          = "品質類型",
-    RAND_BREED_HINT      = "不勾選 = 任意類型",
+    RAND_BREED_HINT      = "不選擇 = 任意類型",
     RAND_BREED_MISSING   = "需要 BattlePetBreedID",
 }

@@ -175,6 +175,7 @@ ns._locales.koKR = {
     IMPORT_DETECT_IS_CAT = "분류 코드: 분류 가져오기를 사용하세요",
     IMPORT_DETECT_IS_TEAM = "팀 코드: 팀 가져오기를 사용하세요",
     RAND_FROM            = "레벨",
+    RAND_MAX             = "최대 (선택 사항)",
     RAND_TO              = "까지",
     RAND_HINT            = "'까지'를 비우면 해당 레벨만",
     RAND_OK              = "확인",

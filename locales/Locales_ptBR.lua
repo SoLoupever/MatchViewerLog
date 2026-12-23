@@ -175,10 +175,11 @@ ns._locales.ptBR = {
     IMPORT_DETECT_IS_CAT = "Código de categoria: use Importar categoria",
     IMPORT_DETECT_IS_TEAM = "Código de equipe: use Importar equipe",
     RAND_FROM            = "Nível",
+    RAND_MAX             = "Máx. (opcional)",
     RAND_TO              = "até",
     RAND_HINT            = "\"até\" vazio = nível exato",
     RAND_OK              = "Confirmar",
     RAND_BREEDS          = "Raças",
-    RAND_BREED_HINT      = "Nenhuma marcada = qualquer raça",
+    RAND_BREED_HINT      = "Nenhuma selecionada = qualquer raça",
     RAND_BREED_MISSING   = "Requer BattlePetBreedID",
 }

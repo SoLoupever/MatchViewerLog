@@ -175,10 +175,11 @@ ns._locales.enUS = {
     IMPORT_DETECT_IS_CAT = "Category code: use Import category",
     IMPORT_DETECT_IS_TEAM = "Team code: use Import team",
     RAND_FROM            = "Level",
+    RAND_MAX             = "Max (optional)",
     RAND_TO              = "to",
     RAND_HINT            = "Leave \"to\" empty for one level",
     RAND_OK              = "Confirm",
     RAND_BREEDS          = "Breeds",
-    RAND_BREED_HINT      = "None checked = any breed",
+    RAND_BREED_HINT      = "None selected = any breed",
     RAND_BREED_MISSING   = "Requires BattlePetBreedID",
 }

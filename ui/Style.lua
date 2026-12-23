@@ -334,3 +334,74 @@ Style.TYPE_COL = {
 
 -- Texcoords de l'icone nette de type (sous-region de l'atlas PetIcon-*).
 Style.TYPE_COORDS = { 0.796875, 0.4921875, 0.50390625, 0.65625 }
+
+-- Panneau teinte par type. MVL : aplat + bordure 2px ; Blizzard : cadre infobulle + fond de carte du Journal.
+local TYPE_BACKDROP = { bgFile = Style.WHITE, edgeFile = Style.WHITE, edgeSize = 2 }
+local TYPE_BACKDROP_BLIZZ = {
+    bgFile = Style.WHITE, edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 16,
+    insets = { left = 4, right = 4, top = 4, bottom = 4 },
+}
+local DECAL_COORDS = { 0.03125, 0.84375, 0, 0.421875 }
+
+function Style.TypePanel(f, decalSize)
+    f:SetBackdrop(IsBlizz() and TYPE_BACKDROP_BLIZZ or TYPE_BACKDROP)
+    if IsBlizz() then
+        f.back = f:CreateTexture(nil, "BACKGROUND", nil, 1)
+        f.back:SetPoint("TOPLEFT", 4, -4); f.back:SetPoint("BOTTOMRIGHT", -4, 4)
+        f.back:SetAtlas("PetJournal-PetCard-BG")
+        f.back:SetDesaturated(true)
+    end
+    f.decal = f:CreateTexture(nil, "ARTWORK", nil, -1)
+    f.decal:SetSize(decalSize, decalSize); f.decal:SetPoint("CENTER", 0, -20)
+end
+
+-- petType nil (tout type) : bordure doree, sans motif.
+function Style.SetTypePanel(f, petType)
+    local c = Style.TYPE_COL[petType] or COL.gold
+    f:SetBackdropColor(unpack(COL.bg))
+    f:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+    if f.back then f.back:SetVertexColor(c[1] * 0.45, c[2] * 0.45, c[3] * 0.45) end
+    local tex = ns.TypeIcon(petType)
+    f.decal:SetShown(tex ~= nil)
+    if not tex then return end
+    f.decal:SetTexture(tex)
+    f.decal:SetTexCoord(unpack(DECAL_COORDS))
+    if f.back then
+        f.decal:SetAlpha(0.35)
+    else
+        f.decal:SetDesaturated(true)
+        f.decal:SetVertexColor(c[1], c[2], c[3])
+        f.decal:SetAlpha(0.14)
+    end
+end
+
+-- Bouton a bascule : Style.SetToggle(b, on, couleur).
+function Style.ToggleButton(parent, label, w, h)
+    local b = Style.Button(parent, label, w, h, { bg = Tint(COL.card, 1, 0.85), font = "GameFontHighlight" })
+    if not b.spec then
+        b.mark = b:CreateTexture(nil, "OVERLAY")
+        b.mark:SetAllPoints(); b.mark:SetAtlas("PetList-ButtonSelect")
+        b.mark:SetBlendMode("ADD"); b.mark:Hide()
+    end
+    return b
+end
+
+function Style.SetToggle(b, on, color)
+    if b.spec then
+        b.spec.activeBg, b.spec.activeBorder, b.spec.activeText = color, color, COL.bg
+    else
+        b.mark:SetShown(on)
+    end
+    b:SetActive(on)
+end
+
+function Style.CloseButton(parent, size)
+    local b = IsBlizz() and TryTemplate("Button", parent, "UIPanelCloseButton")
+    if b then
+        b:SetSize(size, size)
+    else
+        b = Style.Button(parent, "X", size, size, { text = COL.gold, font = "GameFontNormalLarge" })
+    end
+    b:SetScript("OnClick", function() parent:Hide() end)
+    return b
+end

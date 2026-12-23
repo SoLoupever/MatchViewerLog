@@ -175,6 +175,7 @@ ns._locales.deDE = {
     IMPORT_DETECT_IS_CAT = "Kategoriecode: Kategorie importieren nutzen",
     IMPORT_DETECT_IS_TEAM = "Teamcode: Team importieren nutzen",
     RAND_FROM            = "Stufe",
+    RAND_MAX             = "Max (optional)",
     RAND_TO              = "bis",
     RAND_HINT            = "\"bis\" leer = genaue Stufe",
     RAND_OK              = "Bestätigen",

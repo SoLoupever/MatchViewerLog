@@ -175,6 +175,7 @@ ns._locales.itIT = {
     IMPORT_DETECT_IS_CAT = "Codice categoria: usa Importa categoria",
     IMPORT_DETECT_IS_TEAM = "Codice squadra: usa Importa squadra",
     RAND_FROM            = "Livello",
+    RAND_MAX             = "Max (facoltativo)",
     RAND_TO              = "a",
     RAND_HINT            = "\"a\" vuoto = livello esatto",
     RAND_OK              = "Conferma",

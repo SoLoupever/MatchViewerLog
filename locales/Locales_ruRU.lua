@@ -173,6 +173,7 @@ ns._locales.ruRU = {
     IMPORT_DETECT_IS_CAT = "Код категории: импортируйте категорию",
     IMPORT_DETECT_IS_TEAM = "Код команды: импортируйте команду",
     RAND_FROM            = "Уровень",
+    RAND_MAX             = "Макс. (необяз.)",
     RAND_TO              = "до",
     RAND_HINT            = "Пустое «до» — точный уровень",
     RAND_OK              = "Принять",

@@ -5,93 +5,137 @@ local addonName, ns = ...
 local Dialog = ns.RegisterModule("RandomLevelDialog", {})
 ns.RandomLevelDialog = Dialog
 
-local dlg
-local checks = {}
+local W, H, PAD = 300, 316, 20
+local BOX_W, BTN_W, BTN_H, GAP = 112, 48, 30, 5
+local ANY_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 
-local function CheckedBreeds()
-    if not ns.Breed.IsAvailable() then return dlg.breeds end
-    local set = {}
-    for _, c in ipairs(checks) do
-        if c:GetChecked() then set[c.breed] = true end
-    end
-    return ns.Breed.FromSet(set)
+local dlg
+local breedButtons, selected = {}, {}
+
+local function Accent()
+    return ns.Style.TYPE_COL[dlg.kind] or ns.Style.COL.gold
+end
+
+local function PaintBreed(b)
+    ns.Style.SetToggle(b, selected[b.breed] and true or false, Accent())
 end
 
 local function Validate()
     local level = ns.Teams.MakeLevel(tonumber(dlg.from:GetText()), tonumber(dlg.to:GetText()))
     if not level then return end
-    ns.Teams.SetRandom(dlg.slot, dlg.kind, level, CheckedBreeds())
+    -- Sans BPBID, on conserve le filtre deja enregistre.
+    local breeds = dlg.breeds
+    if ns.Breed.IsAvailable() then breeds = ns.Breed.FromSet(selected) end
+    ns.Teams.SetRandom(dlg.slot, dlg.kind, level, breeds)
     dlg:Hide()
 end
 
-local function MakeInput(x)
-    local e = CreateFrame("EditBox", nil, dlg, "InputBoxTemplate")
-    e:SetSize(46, 22); e:SetPoint("TOPLEFT", x, -56)
+local function MakeText(font, point, x, y)
+    local fs = dlg:CreateFontString(nil, "OVERLAY", font)
+    fs:SetPoint(point, x, y)
+    return fs
+end
+
+local function MakeInput(x, label)
+    local COL = ns.Style.COL
+    MakeText("GameFontHighlightSmall", "TOPLEFT", x, -68):SetText(label)
+    local box = ns.Style.Box(dlg, COL.input, COL.edge)
+    box:SetSize(BOX_W, 36); box:SetPoint("TOPLEFT", x, -84)
+    local e = CreateFrame("EditBox", nil, box)
+    e:SetAllPoints()
+    e:SetFontObject("GameFontHighlightLarge")
     e:SetAutoFocus(false); e:SetNumeric(true); e:SetMaxLetters(2)
     e:SetJustifyH("CENTER")
     e:SetScript("OnEnterPressed", Validate)
     e:SetScript("OnEscapePressed", function() dlg:Hide() end)
-    local label = e:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    label:SetPoint("BOTTOM", e, "TOP", -2, 2)
-    return e, label
+    return e
+end
+
+local function BuildHeader()
+    dlg.icon = dlg:CreateTexture(nil, "ARTWORK")
+    dlg.icon:SetSize(32, 32); dlg.icon:SetPoint("TOPLEFT", PAD - 4, -11)
+
+    dlg.title = dlg:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    dlg.title:SetPoint("LEFT", dlg.icon, "RIGHT", 10, 0)
+    dlg.title:SetPoint("RIGHT", -44, 0)
+    dlg.title:SetJustifyH("LEFT"); dlg.title:SetWordWrap(false)
+
+    ns.Style.CloseButton(dlg, 26):SetPoint("TOPRIGHT", -10, -14)
+
+    dlg.line = dlg:CreateTexture(nil, "ARTWORK")
+    dlg.line:SetHeight(1)
+    dlg.line:SetPoint("TOPLEFT", 4, -54); dlg.line:SetPoint("TOPRIGHT", -4, -54)
 end
 
 local function BuildBreeds()
-    local title = dlg:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    title:SetPoint("TOP", 0, -106)
+    local title = MakeText("GameFontNormal", "TOPLEFT", PAD, -154)
     title:SetText(ns.L("RAND_BREEDS"))
     for i, breed in ipairs(ns.Breed.LIST) do
-        local c = CreateFrame("CheckButton", nil, dlg, "UICheckButtonTemplate")
-        c:SetSize(22, 22)
-        c:SetPoint("TOPLEFT", 12 + ((i - 1) % 5) * 50, -122 - math.floor((i - 1) / 5) * 24)
-        local fs = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        fs:SetPoint("LEFT", c, "RIGHT", 0, 0); fs:SetText(breed)
-        c.breed = breed
-        checks[i] = c
+        local b = ns.Style.ToggleButton(dlg, breed, BTN_W, BTN_H)
+        b:SetPoint("TOPLEFT", PAD + ((i - 1) % 5) * (BTN_W + GAP),
+            -172 - math.floor((i - 1) / 5) * (BTN_H + GAP + 1))
+        b.breed = breed
+        b:SetScript("OnClick", function(self)
+            selected[self.breed] = not selected[self.breed] or nil
+            PaintBreed(self)
+        end)
+        breedButtons[i] = b
     end
-    dlg.breedHint = dlg:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    dlg.breedHint:SetPoint("TOPLEFT", 12, -174); dlg.breedHint:SetPoint("TOPRIGHT", -12, -174)
+    dlg.breedHint = MakeText("GameFontDisableSmall", "TOP", 0, -246)
 end
 
 local function Build()
     local COL = ns.Style.COL
-    dlg = ns.Style.Box(UIParent, COL.bg, COL.border)
-    dlg:SetSize(270, 240); dlg:SetPoint("CENTER")
+    dlg = CreateFrame("Frame", "MatchViewerLogRandomLevelDialog", UIParent, "BackdropTemplate")
+    dlg:SetSize(W, H); dlg:SetPoint("CENTER")
     dlg:SetFrameStrata("DIALOG"); dlg:SetToplevel(true)
     dlg:EnableMouse(true); dlg:SetMovable(true); dlg:RegisterForDrag("LeftButton")
     dlg:SetScript("OnDragStart", dlg.StartMoving); dlg:SetScript("OnDragStop", dlg.StopMovingOrSizing)
-    _G.MatchViewerLogRandomLevelDialog = dlg
     tinsert(UISpecialFrames, "MatchViewerLogRandomLevelDialog")
+    ns.Style.TypePanel(dlg, 190)
 
-    dlg.title = dlg:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    dlg.title:SetPoint("TOP", 0, -12)
-    local close = CreateFrame("Button", nil, dlg, "UIPanelCloseButton")
-    close:SetSize(22, 22); close:SetPoint("TOPRIGHT", -2, -2)
+    BuildHeader()
 
-    local fromLabel, toLabel
-    dlg.from, fromLabel = MakeInput(68)
-    dlg.to, toLabel = MakeInput(160)
-    fromLabel:SetText(ns.L("RAND_FROM"))
-    toLabel:SetText(ns.L("RAND_TO"))
+    dlg.from = MakeInput(PAD, ns.L("RAND_FROM"))
+    dlg.to = MakeInput(W - PAD - BOX_W, ns.L("RAND_MAX"))
+    dlg.sep = MakeText("GameFontHighlight", "TOP", 0, -96)
+    dlg.sep:SetText(ns.L("RAND_TO"))
 
-    local hint = dlg:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    hint:SetPoint("TOPLEFT", 12, -86); hint:SetPoint("TOPRIGHT", -12, -86)
-    hint:SetText(ns.L("RAND_HINT"))
+    local empty = dlg.to:CreateFontString(nil, "OVERLAY", "GameFontDisableLarge")
+    empty:SetPoint("CENTER"); empty:SetText("—")
+    dlg.to:SetScript("OnTextChanged", function(self) empty:SetShown(self:GetText() == "") end)
+
+    MakeText("GameFontDisableSmall", "TOP", 0, -128):SetText(ns.L("RAND_HINT"))
 
     BuildBreeds()
 
-    local ok = ns.Style.Button(dlg, ns.L("RAND_OK"), 110, 22, { border = COL.border, text = COL.gold })
-    ok:SetPoint("BOTTOM", 0, 10)
+    local ok = ns.Style.Button(dlg, ns.L("RAND_OK"), W - PAD * 2, 34, {
+        bg = { 0.45, 0.12, 0.10, 0.95 }, border = COL.gold, text = COL.gold,
+        hover = COL.text, font = "GameFontNormal",
+    })
+    ok:SetPoint("BOTTOM", 0, 14)
     ok:SetScript("OnClick", Validate)
 
     -- La fenetre MVL fermee, le choix n'a plus de sens.
     ns.On("MVL_FRAME_HIDE", function() dlg:Hide() end)
 end
 
+local function ApplyType(label)
+    local c = Accent()
+    ns.Style.SetTypePanel(dlg, dlg.kind ~= 0 and dlg.kind or nil)
+    local tex = ns.TypeIcon(dlg.kind ~= 0 and dlg.kind or nil)
+    dlg.icon:SetTexture(tex or ANY_ICON)
+    if tex then dlg.icon:SetTexCoord(unpack(ns.Style.TYPE_COORDS))
+    else dlg.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
+    dlg.title:SetText(label)
+    dlg.title:SetTextColor(c[1], c[2], c[3])
+    dlg.sep:SetTextColor(c[1], c[2], c[3])
+    dlg.line:SetColorTexture(c[1], c[2], c[3], 0.35)
+end
+
 function Dialog.Open(slot, kind, label)
     if not dlg then Build() end
     dlg.slot, dlg.kind = slot, kind
-    dlg.title:SetText(label)
 
     local lo, hi
     dlg.breeds = nil
@@ -99,12 +143,18 @@ function Dialog.Open(slot, kind, label)
         lo, hi = ns.Teams.LevelRange(ns.Teams.GetRandomLevel(slot))
         dlg.breeds = ns.Teams.GetRandomBreed(slot)
     end
+    ApplyType(label)
+
     local set, available = ns.Breed.ToSet(dlg.breeds) or {}, ns.Breed.IsAvailable()
-    for _, c in ipairs(checks) do
-        c:SetChecked(set[c.breed] or false)
-        c:SetEnabled(available)
+    wipe(selected)
+    for _, b in ipairs(breedButtons) do
+        selected[b.breed] = set[b.breed]
+        PaintBreed(b)
+        b:SetEnabled(available)
+        b:SetAlpha(available and 1 or 0.4)
     end
     dlg.breedHint:SetText(ns.L(available and "RAND_BREED_HINT" or "RAND_BREED_MISSING"))
+
     lo = lo or ns.MAX_PET_LEVEL
     dlg.from:SetText(tostring(lo))
     dlg.to:SetText((hi and hi ~= lo) and tostring(hi) or "")
