@@ -178,4 +178,7 @@ ns._locales.zhCN = {
     RAND_TO              = "至",
     RAND_HINT            = "“至”留空 = 指定等级",
     RAND_OK              = "确定",
+    RAND_BREEDS          = "品质类型",
+    RAND_BREED_HINT      = "不勾选 = 任意类型",
+    RAND_BREED_MISSING   = "需要 BattlePetBreedID",
 }

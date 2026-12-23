@@ -31,10 +31,11 @@ function Teams.ResolveSlots(src)
     src = src or c
     local random, special, pets = src.random or {}, src.special or {}, src.pets or {}
     local levels = src.randomLevel or {}
+    local breeds = src.randomBreed or {}
     local sig
     if src == c then
         local p = {}
-        for i = 1, 3 do p[i] = tostring(pets[i]) .. "|" .. tostring(random[i]) .. "|" .. tostring(levels[i]) .. "|" .. tostring(special[i]) end
+        for i = 1, 3 do p[i] = tostring(pets[i]) .. "|" .. tostring(random[i]) .. "|" .. tostring(levels[i]) .. "|" .. tostring(breeds[i]) .. "|" .. tostring(special[i]) end
         sig = table.concat(p, ";")
         if resolved and resolved.sig == sig then
             local valid = true
@@ -57,7 +58,7 @@ function Teams.ResolveSlots(src)
             if random[i] == ns.RANDOM_XP or special[i] == "leveling" then
                 pid = Teams.PickLevelingPet(used)
             elseif random[i] then
-                pid = Teams.PickRandomOfType(random[i], used, levels[i])
+                pid = Teams.PickRandomOfType(random[i], used, levels[i], breeds[i])
             end
             if pid then out[i] = pid; used[pid] = true end
         end

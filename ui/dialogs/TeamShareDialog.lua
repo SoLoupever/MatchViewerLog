@@ -173,8 +173,7 @@ local function ComposeSummary()
             else
                 local tn = _G["BATTLE_PET_NAME_" .. t] or ("#" .. t)
                 if t == 0 then tn = ns.L("RAND_ANY_TYPE") end
-                local lvl = c.randomLevel[i]
-                if lvl then tn = tn .. " " .. ns.L("RAND_LEVEL_SHORT"):format(lvl) end
+                tn = tn .. ns.Teams.RandomSuffix(c.randomLevel[i], c.randomBreed[i])
                 lines[i] = string.format("%d. |cff8fd3ff%s : %s|r", i, ns.L("SLOT_RANDOM"), tn)
             end
         elseif c.special[i] then

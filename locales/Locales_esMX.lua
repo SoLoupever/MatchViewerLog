@@ -176,4 +176,7 @@ ns._locales.esMX = {
     RAND_TO              = "a",
     RAND_HINT            = "\"a\" vacío = nivel exacto",
     RAND_OK              = "Aceptar",
+    RAND_BREEDS          = "Razas",
+    RAND_BREED_HINT      = "Ninguna marcada = cualquier raza",
+    RAND_BREED_MISSING   = "Requiere BattlePetBreedID",
 }

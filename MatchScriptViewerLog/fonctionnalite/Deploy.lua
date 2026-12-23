@@ -35,8 +35,8 @@ local RANDOM_XP = "xp"
 -- cette logique ici : ca garantit que ce qui est deploye correspond a ce que
 -- l'apercu du panneau central (cote MVL) a montre.
 -- typeIndex 0 ou nil = tout type (import Rematch "random:0").
-local function RandomOwnedOfType(typeIndex, used, level)
-    return ns.MVL.PickRandomPetOfType(typeIndex, used)
+local function RandomOwnedOfType(typeIndex, used, level, breeds)
+    return ns.MVL.PickRandomPetOfType(typeIndex, used, level, breeds)
 end
 
 -- Slot aleatoire "XP" : delegue a MVL (ns.MVL.PickLevelingPet), qui applique
@@ -71,6 +71,7 @@ function Deploy.Team(teamID)
     local random  = (useCurrent and cur.random)  or team.random
     local special = (useCurrent and cur.special) or team.special
     local levels  = (useCurrent and cur.randomLevel) or team.randomLevel
+    local breeds  = (useCurrent and cur.randomBreed) or team.randomBreed
     local abil    = (useCurrent and cur.abil)    or team.abil
 
     -- 1) Placer les mascottes (slot aleatoire -> pet du type / de la file XP).
@@ -99,7 +100,7 @@ function Deploy.Team(teamID)
             if random[slot] == RANDOM_XP then
                 petID = RandomXPPet(used)
             else
-                petID = RandomOwnedOfType(random[slot], used, levels and levels[slot])
+                petID = RandomOwnedOfType(random[slot], used, levels and levels[slot], breeds and breeds[slot])
             end
         elseif special and special[slot] == "leveling" then
             petID = RandomXPPet(used)

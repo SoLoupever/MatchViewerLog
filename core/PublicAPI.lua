@@ -69,8 +69,8 @@ local API = {
     end,
     -- Meilleure mascotte possedee pour un slot "aleatoire par type" (niveau
     -- puis rarete). Source unique partagee avec l'apercu du panneau central.
-    PickRandomPetOfType = function(typeIndex, excluded, level)
-        return ns.Teams and ns.Teams.PickRandomOfType(typeIndex, excluded, level)
+    PickRandomPetOfType = function(typeIndex, excluded, level, breeds)
+        return ns.Teams and ns.Teams.PickRandomOfType(typeIndex, excluded, level, breeds)
     end,
     -- Pet effectif par slot (fixes + aleatoires resolus, memoise). Source
     -- unique du deploiement : loadout MVL et compagnon posent les memes pets.

@@ -204,8 +204,8 @@ local function ShowRandom(slot, i, t)
     end
 
     local level = ns.Teams.GetRandomLevel(i)
-    local randName = ns.L("SLOT_RANDOM")
-    if level then randName = randName .. " " .. ns.L("RAND_LEVEL_SHORT"):format(level) end
+    local suffix = ns.Teams.RandomSuffix(level, ns.Teams.GetRandomBreed(i))
+    local randName = ns.L("SLOT_RANDOM") .. suffix
     -- type 0 = aleatoire tout type (import Rematch "random:0").
     local typeIndex = (t ~= 0) and t or nil
     if typeIndex and GetPetTypeTexture then
@@ -233,7 +233,7 @@ local function ShowRandom(slot, i, t)
         slot.icon:Hide(); slot.level:SetText(""); slot.breed:SetText("")
         slot.name:SetText(randName); slot.name:SetTextColor(0.7, 0.85, 1)
         local label = typeIndex and TypeName(typeIndex) or ns.L("RAND_ANY_TYPE")
-        if level then label = label .. " " .. ns.L("RAND_LEVEL_SHORT"):format(level) end
+        label = label .. suffix
         slot.empty:SetText("|cff8fd3ff" .. label .. "|r"); slot.empty:Show()
     end
 end

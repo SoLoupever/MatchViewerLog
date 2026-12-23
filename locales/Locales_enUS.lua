@@ -178,4 +178,7 @@ ns._locales.enUS = {
     RAND_TO              = "to",
     RAND_HINT            = "Leave \"to\" empty for one level",
     RAND_OK              = "Confirm",
+    RAND_BREEDS          = "Breeds",
+    RAND_BREED_HINT      = "None checked = any breed",
+    RAND_BREED_MISSING   = "Requires BattlePetBreedID",
 }

@@ -178,4 +178,7 @@ ns._locales.koKR = {
     RAND_TO              = "까지",
     RAND_HINT            = "'까지'를 비우면 해당 레벨만",
     RAND_OK              = "확인",
+    RAND_BREEDS          = "품종",
+    RAND_BREED_HINT      = "선택 없음 = 모든 품종",
+    RAND_BREED_MISSING   = "BattlePetBreedID가 필요합니다",
 }

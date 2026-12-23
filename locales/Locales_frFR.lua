@@ -176,4 +176,7 @@ ns._locales.frFR = {
     RAND_TO              = "a",
     RAND_HINT            = "\"a\" vide = niveau precis",
     RAND_OK              = "Valider",
+    RAND_BREEDS          = "Breeds",
+    RAND_BREED_HINT      = "Aucune case = tous les breeds",
+    RAND_BREED_MISSING   = "Necessite BattlePetBreedID",
 }

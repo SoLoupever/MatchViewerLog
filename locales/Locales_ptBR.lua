@@ -178,4 +178,7 @@ ns._locales.ptBR = {
     RAND_TO              = "até",
     RAND_HINT            = "\"até\" vazio = nível exato",
     RAND_OK              = "Confirmar",
+    RAND_BREEDS          = "Raças",
+    RAND_BREED_HINT      = "Nenhuma marcada = qualquer raça",
+    RAND_BREED_MISSING   = "Requer BattlePetBreedID",
 }

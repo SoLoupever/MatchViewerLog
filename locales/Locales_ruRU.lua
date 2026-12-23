@@ -176,4 +176,7 @@ ns._locales.ruRU = {
     RAND_TO              = "до",
     RAND_HINT            = "Пустое «до» — точный уровень",
     RAND_OK              = "Принять",
+    RAND_BREEDS          = "Породы",
+    RAND_BREED_HINT      = "Ничего не выбрано = любая порода",
+    RAND_BREED_MISSING   = "Требуется BattlePetBreedID",
 }

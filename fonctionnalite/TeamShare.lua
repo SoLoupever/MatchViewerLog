@@ -60,11 +60,12 @@ end
 -- includeNotes (bool) : si vrai, les notes libres de la team (t.notes) sont
 -- ecrites dans le code (case a cocher export, decochee par defaut).
 function TeamShare.BuildPayloadFromTeam(t, includeBreed, includeNotes)
-    local payload = { v = 1, name = t.name or "", pets = {}, random = {}, randomLevel = {}, special = {} }
+    local payload = { v = 1, name = t.name or "", pets = {}, random = {}, randomLevel = {}, randomBreed = {}, special = {} }
     for i = 1, 3 do
         if t.random and t.random[i] then
             payload.random[i] = t.random[i]
             payload.randomLevel[i] = t.randomLevel and t.randomLevel[i]
+            payload.randomBreed[i] = t.randomBreed and t.randomBreed[i]
         elseif t.special and t.special[i] then
             payload.special[i] = t.special[i]
         elseif type(t.pets and t.pets[i]) == "string" then
@@ -95,7 +96,7 @@ function TeamShare.BuildPayload(includeBreed, includeNotes)
     local src = c.sourceTeamID and ns.DB.teams[c.sourceTeamID]
     return TeamShare.BuildPayloadFromTeam({
         id = c.sourceTeamID, name = c.name,
-        pets = c.pets, abil = c.abil, random = c.random, randomLevel = c.randomLevel,
+        pets = c.pets, abil = c.abil, random = c.random, randomLevel = c.randomLevel, randomBreed = c.randomBreed,
         special = c.special,
         targets = src and src.targets, target = src and src.target,
         notes = src and src.notes,
@@ -120,6 +121,8 @@ local function EncodeLines(payload)
                 local lvl = payload.randomLevel and payload.randomLevel[i]
                 local lo, hi = ns.Teams.LevelRange(lvl)
                 if lo then lines[#lines + 1] = string.format("RL %d %d %d", i, lo, hi) end
+                local br = payload.randomBreed and payload.randomBreed[i]
+                if br then lines[#lines + 1] = string.format("RB %d %s", i, br) end
             end
         end
         if payload.special[i] then
@@ -140,7 +143,7 @@ local function EncodeLines(payload)
 end
 
 local function DecodeLines(raw)
-    local payload = { name = "", pets = {}, random = {}, randomLevel = {}, special = {} }
+    local payload = { name = "", pets = {}, random = {}, randomLevel = {}, randomBreed = {}, special = {} }
     for line in (raw .. "\n"):gmatch("(.-)\n") do
         local tag, rest = line:match("^(%S+)%s*(.*)$")
         if tag == "N" then
@@ -162,6 +165,10 @@ local function DecodeLines(raw)
             local slot, lo, hi = rest:match("^(%d+)%s+(%d+)%s*(%d*)$")
             slot = tonumber(slot)
             if slot then payload.randomLevel[slot] = ns.Teams.MakeLevel(tonumber(lo), tonumber(hi)) end
+        elseif tag == "RB" then
+            local slot, br = rest:match("^(%d+)%s+([%u/,]+)$")
+            slot = tonumber(slot)
+            if slot then payload.randomBreed[slot] = br end
         elseif tag == "RX" then
             local slot = tonumber(rest:match("^(%d+)$"))
             if slot then payload.random[slot] = ns.RANDOM_XP end
@@ -253,7 +260,7 @@ end
 -- emet un seul signal a la fin au lieu d'un par equipe importee).
 function TeamShare.ApplyPayload(payload, category, skipLoad)
     local pets, abil, random, special, unowned = {}, {}, {}, {}, {}
-    local randomLevel = {}
+    local randomLevel, randomBreed = {}, {}
     local missing = 0
     for i = 1, 3 do
         local p = payload.pets[i]
@@ -276,10 +283,11 @@ function TeamShare.ApplyPayload(payload, category, skipLoad)
         if payload.random[i] then
             random[i] = payload.random[i]
             randomLevel[i] = payload.randomLevel and payload.randomLevel[i]
+            randomBreed[i] = payload.randomBreed and payload.randomBreed[i]
         end
         if payload.special and payload.special[i] then special[i] = payload.special[i] end
     end
-    local id = ns.Teams.CreateStored({ name = payload.name, pets = pets, abil = abil, random = random, randomLevel = randomLevel, special = special, unowned = unowned, category = category, targets = payload.targets }, skipLoad)
+    local id = ns.Teams.CreateStored({ name = payload.name, pets = pets, abil = abil, random = random, randomLevel = randomLevel, randomBreed = randomBreed, special = special, unowned = unowned, category = category, targets = payload.targets }, skipLoad)
     if id then
         if payload.notes then ns.Teams.SetNotes(id, payload.notes) end
         for _, fn in ipairs(ns.importHooks or {}) do pcall(fn, payload, id) end

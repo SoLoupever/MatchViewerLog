@@ -178,4 +178,7 @@ ns._locales.deDE = {
     RAND_TO              = "bis",
     RAND_HINT            = "\"bis\" leer = genaue Stufe",
     RAND_OK              = "Bestätigen",
+    RAND_BREEDS          = "Rassen",
+    RAND_BREED_HINT      = "Keine Auswahl = jede Rasse",
+    RAND_BREED_MISSING   = "Benötigt BattlePetBreedID",
 }

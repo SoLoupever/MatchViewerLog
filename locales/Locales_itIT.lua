@@ -178,4 +178,7 @@ ns._locales.itIT = {
     RAND_TO              = "a",
     RAND_HINT            = "\"a\" vuoto = livello esatto",
     RAND_OK              = "Conferma",
+    RAND_BREEDS          = "Razze",
+    RAND_BREED_HINT      = "Nessuna selezione = qualsiasi razza",
+    RAND_BREED_MISSING   = "Richiede BattlePetBreedID",
 }
