@@ -405,3 +405,99 @@ function Style.CloseButton(parent, size)
     b:SetScript("OnClick", function() parent:Hide() end)
     return b
 end
+
+-- ---- fenetre de dialogue ----
+local WINDOW_BORDER = { 0.29, 0.27, 0.33, 1 }
+
+-- Fond de dialogue Blizzard moderne : aplat FlatPanel + bordure metal.
+local function ModernBackground(f)
+    local bg = TryTemplate("Frame", f, "FlatPanelBackgroundTemplate")
+    local border = bg and TryTemplate("Frame", f, "DialogBorderNoCenterTemplate")
+    if not border then return false end
+    bg:SetFrameLevel(f:GetFrameLevel())
+    bg:SetPoint("TOPLEFT", 7, -7); bg:SetPoint("BOTTOMRIGHT", -7, 7)
+    -- Renfort d'opacite, sous le fond translucide de Blizzard.
+    local dim = bg:CreateTexture(nil, "BACKGROUND", nil, -8)
+    dim:SetPoint("TOPLEFT", 3, -3); dim:SetPoint("BOTTOMRIGHT", -3, 3)
+    dim:SetColorTexture(0.04, 0.04, 0.05, 0.75)
+    return true
+end
+
+-- Fenetre deplacable (Echap la ferme). f:SetTitle(texte), f.body (contenu),
+-- f.top / f.footer (marges du contenu), f.footerY (ancrage du bas).
+function Style.Window(name, w, contentH)
+    local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
+    local modern = IsBlizz() and ModernBackground(f)
+    if not modern then Style.Paint(f, COL.bg, WINDOW_BORDER, true) end
+    f.top, f.footer, f.footerY = 68, 50, 14
+
+    local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+    title:SetPoint("TOPLEFT", 18, -18)
+    f.SetTitle = function(_, t) title:SetText(t) end
+
+    local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT", -12, -12)
+    close:SetScript("OnClick", function() f:Hide() end)
+
+    local line = f:CreateTexture(nil, "ARTWORK")
+    local inset = modern and 10 or 1
+    line:SetHeight(1)
+    line:SetPoint("TOPLEFT", inset, -56); line:SetPoint("TOPRIGHT", -inset, -56)
+    line:SetColorTexture(unpack(WINDOW_BORDER))
+    f:SetSize(w, f.top + contentH + f.footer)
+    f:SetPoint("CENTER"); f:SetFrameStrata("DIALOG"); f:SetToplevel(true)
+    f:EnableMouse(true); f:SetMovable(true); f:SetClampedToScreen(true)
+    f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    tinsert(UISpecialFrames, name)
+    f.body = CreateFrame("Frame", nil, f)
+    f.body:SetAllPoints()
+    f:Hide()
+    return f
+end
+
+-- Icone encadree : f.icon, f:SetColor(r, g, b).
+function Style.IconFrame(parent, size)
+    local f
+    if IsBlizz() then
+        f = CreateFrame("Frame", nil, parent)
+        f.icon = f:CreateTexture(nil, "ARTWORK")
+        f.icon:SetAllPoints()
+        local bd = f:CreateTexture(nil, "OVERLAY")
+        bd:SetAllPoints(); bd:SetTexture("Interface\\Common\\WhiteIconFrame")
+        function f:SetColor(r, g, b) bd:SetVertexColor(r, g, b) end
+    else
+        f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+        Style.Paint(f, COL.slot, COL.edge, true)
+        f.icon = f:CreateTexture(nil, "ARTWORK")
+        f.icon:SetPoint("TOPLEFT", 1, -1); f.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+        function f:SetColor(r, g, b) self:SetBackdropBorderColor(r, g, b, 1) end
+    end
+    f:SetSize(size, size)
+    return f
+end
+
+-- Case a cocher avec libelle b.text.
+function Style.CheckBox(parent, label)
+    local b = IsBlizz() and TryTemplate("CheckButton", parent, "UICheckButtonTemplate") or nil
+    if b then
+        b:SetSize(22, 22)
+    else
+        b = CreateFrame("CheckButton", nil, parent, "BackdropTemplate")
+        b:SetSize(18, 18)
+        Style.Paint(b, COL.input, COL.dim, true)
+        local mark = b:CreateTexture(nil, "OVERLAY")
+        mark:SetPoint("CENTER"); mark:SetSize(16, 16); mark:SetAtlas("common-icon-checkmark")
+        b:SetCheckedTexture(mark)
+    end
+    b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    b.text:SetPoint("LEFT", b, "RIGHT", 6, 0)
+    b.text:SetJustifyH("LEFT"); b.text:SetWordWrap(false)
+    b.text:SetText(label or "")
+    return b
+end
+
+-- Cadre d'un code copiable.
+function Style.CodeBox(parent)
+    return Style.Box(parent, COL.input, { 0.78, 0.63, 0.28, 1 })
+end

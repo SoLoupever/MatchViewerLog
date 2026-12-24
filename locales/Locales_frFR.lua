@@ -102,7 +102,7 @@ ns._locales.frFR = {
     CATDLG_COLOR         = "Couleur :",
 
     SLOT_RANDOM          = "Aleatoire",
-    SLOT_RANDOM_XP       = "XP aleatoire",
+    SLOT_RANDOM_XP       = "XP aléatoire",
     SLOT_IGNORED         = "Ignore",
 
     MENU_EDIT_CAT        = "Modifier la categorie",
@@ -122,12 +122,15 @@ ns._locales.frFR = {
     DELCAT_WITH_TEAMS    = "Supprimer aussi ses %d equipes",
     DELTEAM_CONFIRM      = "Supprimer cette equipe ?",
 
-    EXPORT_TITLE         = "Exporter l'equipe",
+    EXPORT_TITLE         = "Exporter l'équipe",
     EXPORT_HINT          = "Selectionne tout (Ctrl+A) puis copie (Ctrl+C).",
     EXPORT_SELECTALL     = "Tout selectionner",
     EXPORT_NO_TEAM       = "Charge ou compose une equipe a exporter.",
-    EXPORT_SCRIPT_YES    = "Script inclus : oui",
-    EXPORT_SCRIPT_NO     = "Script inclus : non",
+    EXPORT_OPTIONS       = "Options",
+    EXPORT_BREED_SHORT   = "Marquer le breed",
+    EXPORT_NOTES_NONE    = "Notes (indisponible)",
+    EXPORT_SCRIPT_INCLUDED = "Script inclus",
+    EXPORT_SCRIPT_NONE   = "Aucun script",
     EXPORT_BREED_LABEL   = "Marquer le breed des mascottes",
     EXPORT_BREED_TIP     = "Coche pour inclure le breed exact de chaque mascotte dans le code : l'import chez le destinataire exigera ce breed precis. Decoche (par defaut) : le destinataire recoit n'importe quel breed de l'espece.",
     EXPORT_NOTES_LABEL   = "Partager les notes",

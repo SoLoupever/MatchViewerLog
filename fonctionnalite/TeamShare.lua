@@ -76,6 +76,14 @@ function TeamShare.BuildPayloadFromTeam(t, includeBreed, includeNotes)
                 species = species or 0, breed = breed,
                 abil = { a[1] or 0, a[2] or 0, a[3] or 0 },
             }
+        elseif t.unowned and t.unowned[i] then
+            -- Non possedee : memes infos que celles recues a l'import.
+            local u = t.unowned[i]
+            local a = u.abil or {}
+            payload.pets[i] = {
+                species = u.species or 0, breed = (includeBreed and u.breed) or "0",
+                abil = { a[1] or 0, a[2] or 0, a[3] or 0 },
+            }
         end
     end
     local tg = t.targets or (t.target and { t.target }) or nil
@@ -97,7 +105,7 @@ function TeamShare.BuildPayload(includeBreed, includeNotes)
     return TeamShare.BuildPayloadFromTeam({
         id = c.sourceTeamID, name = c.name,
         pets = c.pets, abil = c.abil, random = c.random, randomLevel = c.randomLevel, randomBreed = c.randomBreed,
-        special = c.special,
+        special = c.special, unowned = c.unowned,
         targets = src and src.targets, target = src and src.target,
         notes = src and src.notes,
     }, includeBreed, includeNotes)

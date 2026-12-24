@@ -1,7 +1,8 @@
 local addonName, ns = ...
 
 -- ====================================================
--- TEAMSHAREDIALOG — fenetre d'export/import d'une equipe (code copiable).
+-- TEAMSHAREDIALOG — fenetre d'import d'equipe et d'export/import de
+-- categorie (code copiable). L'export d'equipe : TeamExportDialog.lua.
 -- Partie UI de TeamShare : encodage/decodage et application du payload
 -- vivent dans fonctionnalite/TeamShare.lua (ns.TeamShare), ce fichier ne
 -- fait que construire/piloter la fenetre autour de ce codec.
@@ -9,8 +10,8 @@ local addonName, ns = ...
 
 local TeamShare = ns.TeamShare
 
--- une seule frame reutilisee, mode export / import / exportCat / importCat.
-local dlg, RefreshExportCode, RefreshExportCategoryCode
+-- une seule frame reutilisee, mode import / exportCat / importCat.
+local dlg, RefreshExportCategoryCode
 
 local function ShowDetected()
     if not (dlg.mode == "import" or dlg.mode == "importCat") then return end
@@ -48,6 +49,7 @@ local function EnsureDlg()
     dlg:EnableMouse(true); dlg:SetMovable(true); dlg:RegisterForDrag("LeftButton")
     dlg:SetScript("OnDragStart", dlg.StartMoving); dlg:SetScript("OnDragStop", dlg.StopMovingOrSizing)
     tinsert(UISpecialFrames, "MatchViewerLogShareDialog")
+    ns.On("SHARE_WINDOW_OPEN", function(owner) if owner ~= "share" then dlg:Hide() end end)
 
     dlg.title = dlg:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     dlg.title:SetPoint("TOP", 0, -14)
@@ -90,7 +92,7 @@ local function EnsureDlg()
     dlg.detectFS:SetPoint("TOPLEFT", 16, -105); dlg.detectFS:SetPoint("RIGHT", dlg, "RIGHT", -16, 0)
     dlg.detectFS:SetJustifyH("LEFT"); dlg.detectFS:SetWordWrap(false)
 
-    -- Case "breed" (mode export) : inclure le breed exact des mascottes dans
+    -- Case "breed" (mode exportCat) : inclure le breed exact des mascottes dans
     -- le code (l'import chez le destinataire devient strict sur le breed) ou
     -- non (breed "0" ecrit, import tolerant par rarete/niveau, comme avant
     -- cette case). Decochee par defaut, reinitialisee a chaque ouverture.
@@ -105,13 +107,11 @@ local function EnsureDlg()
         GameTooltip:Show()
     end)
     dlg.breedChk:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    local function OnOptionClick()
-        if dlg.mode == "exportCat" then RefreshExportCategoryCode(dlg.catID) else RefreshExportCode() end
-    end
+    local function OnOptionClick() RefreshExportCategoryCode(dlg.catID) end
     dlg.breedChk:SetScript("OnClick", OnOptionClick)
 
-    -- Case "notes" (modes export) : joindre les notes de la team (ou des teams
-    -- de la categorie) au code. Sur la meme ligne que la case breed, decochee
+    -- Case "notes" (mode exportCat) : joindre les notes des teams de la
+    -- categorie au code. Sur la meme ligne que la case breed, decochee
     -- par defaut, reinitialisee a chaque ouverture ; grisee si rien a joindre.
     dlg.notesChk = CreateFrame("CheckButton", nil, dlg, "UICheckButtonTemplate")
     dlg.notesChk:SetSize(22, 22); dlg.notesChk:SetPoint("LEFT", dlg.breedChk.text, "RIGHT", 14, 0)
@@ -140,7 +140,6 @@ local function EnsureDlg()
     edit:SetMultiLine(true); edit:SetAutoFocus(false)
     edit:SetFontObject("ChatFontNormal"); edit:SetWidth(360)
     edit:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-    edit:SetScript("OnEditFocusGained", function(self) if dlg.mode == "export" then self:HighlightText() end end)
     local detect = ns.Coalesce(ShowDetected)
     edit:SetScript("OnTextChanged", function(_, userInput)
         if userInput and (dlg.mode == "import" or dlg.mode == "importCat") then detect() end
@@ -208,19 +207,7 @@ local function ComposeCategorySummary(catID)
     return table.concat(lines, "\n")
 end
 
--- Reconstruit uniquement le code affiche + l'etat script (mode export) :
--- c'est la seule partie qui depend de la case breed. Le resume (summary)
--- reste inchange, il decrit l'equipe locale, pas la portabilite du code.
-function RefreshExportCode()
-    if not (dlg and dlg.mode == "export" and ns.Teams.HasPets()) then return end
-    local payload = TeamShare.BuildPayload(dlg.breedChk and dlg.breedChk:GetChecked(),
-        dlg.notesChk and dlg.notesChk:GetChecked())
-    dlg.scriptFS:SetText(payload.scriptBlob and payload.scriptBlob ~= ""
-        and ns.L("EXPORT_SCRIPT_YES") or ns.L("EXPORT_SCRIPT_NO"))
-    dlg.edit:SetText(TeamShare.Encode(payload))
-end
-
--- Meme principe que RefreshExportCode, pour une categorie entiere.
+-- Reconstruit le code affiche (depend des cases breed / notes).
 function RefreshExportCategoryCode(catID)
     if not (dlg and dlg.mode == "exportCat") then return end
     local code = TeamShare.EncodeCategory(catID, dlg.breedChk and dlg.breedChk:GetChecked(),
@@ -229,7 +216,7 @@ function RefreshExportCategoryCode(catID)
 end
 
 -- Cache tous les champs specifiques a un mode : point de depart commun des
--- 4 Open*, chacun ne reaffiche ensuite que ce qui le concerne.
+-- 3 Open*, chacun ne reaffiche ensuite que ce qui le concerne.
 local function HideModeFields()
     dlg.catLabel:Hide(); if dlg.picker then dlg.picker:Hide() end
     dlg.catNameLabel:Hide(); dlg.catNameEdit:Hide()
@@ -248,35 +235,10 @@ local function ResetNotesChk(hasNotes)
     dlg.notesChk:Show()
 end
 
-function TeamShare.OpenExport()
-    EnsureDlg()
-    dlg.mode = "export"
-    HideModeFields()
-    if dlg.breedChk then dlg.breedChk:SetChecked(false); dlg.breedChk:Show() end
-    local cur = ns.Teams.current.sourceTeamID
-    ResetNotesChk(ns.Teams.GetNotes(cur) ~= "")
-    dlg.title:SetText(ns.L("EXPORT_TITLE"))
-    dlg.action:SetText(ns.L("EXPORT_SELECTALL"))
-
-    if not ns.Teams.HasPets() then
-        dlg.summary:SetText("")
-        dlg.scriptFS:SetText("")
-        dlg.edit:SetText("")
-        dlg.hintFS:SetText(ns.L("EXPORT_NO_TEAM"))
-        dlg:Show(); dlg:Raise()
-        return
-    end
-
-    dlg.summary:SetText(ComposeSummary())
-    dlg.hintFS:SetText(ns.L("EXPORT_HINT"))
-    RefreshExportCode()
-    dlg.action:SetScript("OnClick", function() dlg.edit:SetFocus(); dlg.edit:HighlightText() end)
-    dlg:Show(); dlg:Raise()
-end
-
 -- categoryID optionnel : pre-remplit le selecteur (clic droit sur une categorie).
 function TeamShare.OpenImport(categoryID)
     EnsureDlg()
+    ns.Fire("SHARE_WINDOW_OPEN", "share")
     dlg.mode = "import"
     HideModeFields()
     dlg.catLabel:SetText(ns.L("TEAMDLG_CATEGORY")); dlg.catLabel:Show()
@@ -314,6 +276,7 @@ end
 -- Exporte une categorie entiere (toutes ses teams) en un seul code.
 function TeamShare.OpenExportCategory(catID)
     EnsureDlg()
+    ns.Fire("SHARE_WINDOW_OPEN", "share")
     dlg.mode = "exportCat"
     dlg.catID = catID
     HideModeFields()
@@ -350,6 +313,7 @@ end
 -- cas le champ nom est masque, inutile).
 function TeamShare.OpenImportCategory(existingCategoryID)
     EnsureDlg()
+    ns.Fire("SHARE_WINDOW_OPEN", "share")
     dlg.mode = "importCat"
     dlg.catID = existingCategoryID
     HideModeFields()

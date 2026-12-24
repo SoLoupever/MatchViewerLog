@@ -81,6 +81,7 @@ ui\dialogs\CategoryDialog.lua
 ui\dialogs\DeleteCategoryDialog.lua
 ui\dialogs\TeamDialog.lua
 ui\dialogs\TeamShareDialog.lua
+ui\dialogs\TeamExportDialog.lua
 ui\dialogs\DiscordDialog.lua
 ui\dialogs\NotesDialog.lua
 ui\dialogs\RandomLevelDialog.lua
