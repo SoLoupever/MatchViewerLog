@@ -2,7 +2,7 @@
 ## Title: MatchViewerLog |cffff40a0By Soloup_ever|r
 ## Notes: Gestionnaire de combats de mascottes.
 ## Author: SoLoup_ever
-## Version: 1.4.1
+## Version: 1.4.2
 ## IconTexture: Interface\AddOns\MatchViewerLog\assets\Logo_MVL.blp
 ## SavedVariables: MatchViewerLogDB
 ## OptionalDeps: Rematch, BattlePetBreedID, Blizzard_Collections
@@ -56,6 +56,7 @@ fonctionnalite\Selection.lua
 fonctionnalite\PetUnwrap.lua
 fonctionnalite\TeamShare.lua
 fonctionnalite\ImportDetect.lua
+fonctionnalite\PetListExt.lua
 fonctionnalite\Options.lua
 fonctionnalite\Theme.lua
 fonctionnalite\JournalFilters.lua

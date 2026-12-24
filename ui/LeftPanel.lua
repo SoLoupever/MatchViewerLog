@@ -25,12 +25,15 @@ local orderedCache, orderedDirty = nil, true
 -- Comparateur selon l'ordre choisi (ns.Options). Cadeaux a deballer en tout
 -- premier, puis favoris toujours en tete ;
 -- si nonBattleLast, les non-combattantes passent apres tout le reste.
-local function MakeComparator(sortMode, nbLast)
+local function MakeComparator(sortMode, nbLast, ext)
     return function(a, b)
         if a.wrapped ~= b.wrapped then return a.wrapped end
         if nbLast and a.canBattle ~= b.canBattle then return a.canBattle end
         if a.fav ~= b.fav then return a.fav end
-        if sortMode == "name" then
+        if ext then
+            if a.value ~= b.value then return a.value > b.value end
+            return a.name < b.name
+        elseif sortMode == "name" then
             return a.name < b.name
         elseif sortMode == "rarity_name" then
             if a.rarity ~= b.rarity then return a.rarity > b.rarity end
@@ -55,6 +58,7 @@ local function BuildOrdered()
     -- par mascotte quand ce n'est pas necessaire).
     local needRarity = (sortMode == "rarity_name" or sortMode == "level_rarity_name")
     local dupe = df and {} or nil
+    local ext = ns.PetListExt.GetSort(sortMode)
     local list = {}
     for i = 1, total do
         -- Retours 1..15 de GetPetInfoByIndex : canBattle est le 15e (comme le
@@ -73,7 +77,12 @@ local function BuildOrdered()
             if needRarity and isOwned and petID then
                 rarity = select(5, C_PetJournal.GetPetStats(petID)) or 0
             end
-            list[#list + 1] = { idx = i, species = speciesID, owned = isOwned,
+            local value
+            if ext then
+                local okv, v = pcall(ext.value, petID, speciesID)
+                value = (okv and type(v) == "number" and v == v) and v or -math.huge
+            end
+            list[#list + 1] = { value = value, idx = i, species = speciesID, owned = isOwned,
                 level = level or 0, name = name or "", rarity = rarity,
                 fav = (favorite and isOwned) and true or false,
                 wrapped = (isOwned and petID and ns.PetUnwrap.Needs(petID)) and true or false,
@@ -87,7 +96,7 @@ local function BuildOrdered()
         end
         list = kept
     end
-    table.sort(list, MakeComparator(sortMode, nbLast))
+    table.sort(list, MakeComparator(sortMode, nbLast, ext))
     local out = {}
     for k, v in ipairs(list) do out[k] = v.idx end
     return out
@@ -99,6 +108,20 @@ local function OrderedIndices()
         orderedDirty = false
     end
     return orderedCache
+end
+
+-- Deux lignes si un compagnon fournit un texte : la chaine ancree sur
+-- row.level (type, breed, pastille) remonte avec lui.
+local function SetRowInfo(row, text)
+    local two = text ~= nil
+    if row.twoLines ~= two then
+        row.twoLines = two
+        local y = two and 6 or 0
+        row.level:SetPoint("RIGHT", -4, y)
+        row.name:SetPoint("LEFT", row.icon, "RIGHT", 6, y)
+        row.info:SetShown(two)
+    end
+    if two then row.info:SetText(text) end
 end
 
 local function UpdateList()
@@ -150,6 +173,7 @@ local function UpdateList()
             local breed = isOwned and ns.Breed and ns.Breed.GetForPetID(petID)
             row.breed:SetText(breed and ("|cff9a9aa6" .. breed .. "|r") or "")
             row.team:SetPetID(isOwned and petID or nil)
+            SetRowInfo(row, ns.PetListExt.HasInfo() and ns.PetListExt.GetInfo(petID, speciesID) or nil)
             row.petID = petID
             row.species = speciesID
             row.owned = isOwned
@@ -314,6 +338,13 @@ local function Build()
         row.name:SetPoint("RIGHT", row.team, "LEFT", -3, 0)
         row.name:SetJustifyH("LEFT"); row.name:SetWordWrap(false)
 
+        row.info = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        row.info:SetPoint("LEFT", row.icon, "RIGHT", 6, -7)
+        row.info:SetPoint("RIGHT", -4, -7)
+        row.info:SetJustifyH("LEFT"); row.info:SetWordWrap(false)
+        row.info:Hide()
+        row.twoLines = false
+
         rows[i] = row
     end
 
@@ -344,4 +375,5 @@ local function UpdateIfShown() if ns.IsFrameShown() then UpdateList() end end
 ns.On("PET_SELECTED", UpdateIfShown)
 ns.On("TEAMS_CHANGED", UpdateIfShown)
 ns.On("PET_UNWRAPPED", Invalidate)
+ns.On("PET_LIST_EXT_CHANGED", Invalidate)
 ns.RegisterWowEvent("PET_JOURNAL_LIST_UPDATE", Invalidate)

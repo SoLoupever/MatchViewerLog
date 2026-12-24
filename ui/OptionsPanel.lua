@@ -22,7 +22,11 @@ local SORT_LABEL = {
     rarity_name       = "OPT_SORT_RARITY",
     name              = "OPT_SORT_NAME",
 }
-local function SortLabel(mode) return ns.L(SORT_LABEL[mode] or "OPT_SORT_LEVEL_NAME") end
+local function SortLabel(mode)
+    local ext = ns.PetListExt.GetSort(mode)
+    if ext then return ext.label end
+    return ns.L(SORT_LABEL[mode] or "OPT_SORT_LEVEL_NAME")
+end
 
 -- Modes du slot aleatoire "XP" (file d'XP).
 local XP_ORDER = { "closest25", "closest25_rare", "random", "lowest" }
@@ -98,12 +102,14 @@ local function Build(panel)
         if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
         MenuUtil.CreateContextMenu(self, function(_, root)
             root:SetTag("MVL_OPT_SORT")
-            for _, m in ipairs(SORT_ORDER) do
+            local function Add(m)
                 root:CreateButton(SortLabel(m), function()
                     ns.Options.Set("sort", m)
                     self.fs:SetText(SortLabel(m))
                 end)
             end
+            for _, m in ipairs(SORT_ORDER) do Add(m) end
+            for _, def in ipairs(ns.PetListExt.Sorts()) do Add(def.key) end
         end)
     end)
 
@@ -227,4 +233,8 @@ ns.On("MVL_OPTIONCTRLS_CHANGED", function()
     if not container then return end
     BuildExtras()
     if container:IsShown() then Sync() end
+end)
+
+ns.On("PET_LIST_EXT_CHANGED", function()
+    if container and container:IsShown() then Sync() end
 end)

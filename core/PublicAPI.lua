@@ -93,6 +93,14 @@ local API = {
         if ns.Fire then ns.Fire("MVL_RIGHTMODES_CHANGED") end
     end,
 
+    -- Liste de mascottes : texte sous le nom, fn(petID, speciesID) -> string|nil.
+    RegisterPetInfoProvider = function(fn) return ns.PetListExt.AddInfoProvider(fn) end,
+    -- Tri supplementaire (menu Options), valeur la plus haute d'abord.
+    -- def = { key, label, value = f(petID, speciesID) -> number }.
+    RegisterPetSort = function(def) return ns.PetListExt.AddSort(def) end,
+    -- Les donnees du compagnon ont change : re-tri et re-affichage.
+    RefreshPetList = function() ns.PetListExt.Refresh() end,
+
     -- Ajoute un controle dans le panneau Options (sous les options natives).
     -- def = { build = f(parent) -> frame, sync = f() }. Le compagnon fournit
     -- ses propres strings : MVL n'embarque aucun libelle du compagnon.
