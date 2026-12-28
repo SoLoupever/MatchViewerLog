@@ -30,6 +30,12 @@ local function ApplyOverride()
     end
 end
 
+-- Pet Battle Scripts puts its own button right after "Pass" (global name below).
+-- Declared before Refresh: a Lua local is only visible to the code written after it.
+local function OtherScriptButton()
+    return _G.tdBattlePetScriptAutoButton
+end
+
 local function Refresh()
     if not btn then return end
     if not battleActive then btn:Hide(); return end
@@ -72,11 +78,6 @@ local function SkipBtn()
     local bf = PetBattleFrame and PetBattleFrame.BottomFrame
     if not bf then return nil end
     return (bf.TurnTimer and bf.TurnTimer.SkipButton) or bf.SkipButton
-end
-
--- Pet Battle Scripts puts its own button right after "Pass" (global name below).
-local function OtherScriptButton()
-    return _G.tdBattlePetScriptAutoButton
 end
 
 local function Anchor()
