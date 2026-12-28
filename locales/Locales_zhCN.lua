@@ -1,7 +1,7 @@
 local addonName, ns = ...
 
--- Table de repli (base). ns.L (core/Init.lua) l'utilise si la langue
--- du client n'a pas la cle.
+-- Fallback table (base). ns.L (core/Init.lua) uses it if the client language lacks the
+-- key.
 ns._locales = ns._locales or {}
 ns._locales.zhCN = {
     ADDON_NAME         = "MatchViewerLog",
@@ -57,6 +57,7 @@ ns._locales.zhCN = {
     OPT_XP_RANDOM         = "每场战斗随机",
     OPT_XP_LOWEST         = "低等级优先",
     OPT_BASENAME          = "显示原名（忽略重命名）",
+    OPT_SHOW_AUTHOR       = "显示作者名称",
     OPT_THEME_LABEL       = "界面主题：",
     THEME_MVL             = "MatchViewerLog",
     THEME_BLIZZARD        = "Blizzard",

@@ -1,8 +1,8 @@
 local addonName, ns = ...
 
 -- ====================================================
--- BRIDGE — commandes slash du compagnon. La liaison a MVL est
--- faite dans Init (ns.MVL). Ici : /msvl pour la touche et le debug.
+-- BRIDGE: the companion's slash commands. The link to MVL is made in Init (ns.MVL).
+-- Here: /msvl for the key and debug.
 -- ====================================================
 
 SLASH_MATCHSCRIPTVIEWERLOG1 = "/msvl"
@@ -20,7 +20,7 @@ SlashCmdList["MATCHSCRIPTVIEWERLOG"] = function(msg)
     end
 
     if cmd == "import" then
-        -- L'import tdBattlePetScript vit dans MatchViewerLog_Converter.
+        -- The tdBattlePetScript import lives in MatchViewerLog_Converter.
         if MatchViewerLog_Converter then MatchViewerLog_Converter.ImportTd(true) end
         return
     end
@@ -49,7 +49,7 @@ SlashCmdList["MATCHSCRIPTVIEWERLOG"] = function(msg)
         return
     end
 
-    -- Sans argument : etat courant.
+    -- No argument: current state.
     print("|cffa060ffMatchScriptViewerLog|r "
         .. ns.L("SLASH_KEY_CURRENT"):format(ns.DB and ns.DB.settings.key or "A"))
     print("|cffa060ffMSVL|r " .. ns.L("SLASH_HELP"))

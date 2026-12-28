@@ -1,15 +1,14 @@
 local addonName, ns = ...
 
 -- ====================================================
--- RIGHTPANEL — colonne droite : en-tete [+ Tous][recherche][Teams],
--- liste defilante des categories (fleche + nom colore + compteur),
--- DEPLIABLES : clic sur une categorie -> affiche ses equipes.
--- Boutons de mode en bas : Teams / Cibles / File.
+-- RIGHTPANEL: right column: header [+ All][search][Teams], scrolling list of categories
+-- (arrow + colored name + counter), EXPANDABLE: click a category -> shows its teams.
+-- Mode buttons at the bottom: Teams / Targets / Queue.
 -- ====================================================
 
 ns.RegisterModule("RightPanel", {})
 
--- Confirmation de suppression d'une equipe.
+-- Confirmation before deleting a team.
 StaticPopupDialogs["MATCHVIEWERLOG_DELTEAM"] = {
     text = ns.L("DELTEAM_CONFIRM"),
     button1 = YES, button2 = NO,
@@ -23,12 +22,12 @@ local GRAY = { 0.65, 0.65, 0.70 }
 
 local built
 local scroll, rows = nil, {}
-local expanded = {}          -- [catID] = true si depliee
+local expanded = {}          -- [catID] = true if expanded
 local mode = "teams"
 local listShown = true
-local searchText = ""        -- filtre de la barre "rechercher une team"
+local searchText = ""        -- filter of the "search a team" bar
 
--- ---- modele d'items a plat (categories/cibles + equipes depliees) ----
+---- flat item model (categories/targets + expanded teams) ----
 local function BuildItems()
     local items = {}
     if mode == "target" then
@@ -44,7 +43,7 @@ local function BuildItems()
         return items
     end
     if mode == "queue" then
-        -- File d'XP : file manuelle + mascottes des equipes sous niveau max.
+        -- XP queue: manual queue + team pets below max level.
         local pets = ns.Teams and ns.Teams.QueuePets() or {}
         for _, pid in ipairs(pets) do
             items[#items + 1] = { type = "pet", petID = pid }
@@ -52,8 +51,8 @@ local function BuildItems()
         return items
     end
     local cats = ns.Cats and ns.Cats.List() or {}
-    -- Recherche active : liste a plat des equipes dont le nom correspond
-    -- (toutes categories confondues), sans les en-tetes de categorie.
+    -- Active search: flat list of the teams whose name matches (all categories), without
+    -- category headers.
     if searchText ~= "" then
         local q = searchText:lower()
         for _, cat in ipairs(cats) do
@@ -78,7 +77,7 @@ end
 
 local Update  -- fwd
 
--- Etat visuel d'une ligne : survol, categorie/cible depliee (barre doree).
+-- Visual state of a row: hover, expanded category/target (gold bar).
 local function Paint(row)
     local key = (row._type == "cat" and row.catID) or (row._type == "target" and row.tgtKey) or nil
     local open = key and expanded[key]
@@ -89,7 +88,7 @@ local function Paint(row)
     else row:SetBackdropBorderColor(0, 0, 0, 0) end
 end
 
--- Cache les visuels "mascotte" (row reutilisee entre types d'items).
+-- Hides the "pet" visuals (row reused between item types).
 local function HidePetBits(row)
     if row.petIcon then row.petIcon:Hide(); row.petLevel:SetText(""); row.petBreed:SetText(""); row.petType:Hide() end
 end
@@ -125,14 +124,15 @@ local function SetRow(row, item)
         local _, _, _, _, rarity = C_PetJournal.GetPetStats(pid)
         local q = rarity and ITEM_QUALITY_COLORS[rarity - 1]
         row.name:SetPoint("LEFT", row.petIcon, "RIGHT", 6, 0)
-        -- Borne a gauche du breed (et non du type) : le nom ne deborde plus dessus.
+        -- Bounded to the left of the breed (not of the type): the name no longer
+        -- overflows on it.
         row.name:SetPoint("RIGHT", row.petBreed, "LEFT", -4, 0)
         row.name:SetText((ns.Options and ns.Options.DisplayName(customName, name, pid, speciesID)) or customName or name or "")
         if q then row.name:SetTextColor(q.r, q.g, q.b) else row.name:SetTextColor(0.9, 0.9, 0.9) end
         local typeTex = ns.TypeIcon(petType)
         if typeTex then
             row.petType:SetTexture(typeTex)
-            row.petType:SetTexCoord(0.796875, 0.4921875, 0.50390625, 0.65625)
+            row.petType:SetTexCoord(unpack(ns.Style.TYPE_COORDS))
             row.petType:Show()
         end
         local breed = ns.Breed and ns.Breed.GetForPetID(pid)
@@ -141,7 +141,7 @@ local function SetRow(row, item)
     else
         row.arrow:Hide()
         row.name:SetPoint("LEFT", row, "LEFT", 28, 0)
-        -- Team scriptee : icone draconien a droite, le nom s'arrete avant.
+        -- Scripted team: dragonkin icon on the right, the name stops before it.
         local scriptTex = ns.TeamHasScript and ns.TeamHasScript(item.team.id) and ns.TypeIcon(ns.DRAGONKIN_TYPE or 2)
         if scriptTex then
             row.scriptIcon:SetTexture(scriptTex)
@@ -188,8 +188,8 @@ local function AcquireRow(parent, i)
     row:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
     row:SetBackdropColor(0, 0, 0, 0); row:SetBackdropBorderColor(0, 0, 0, 0)
 
-    -- Fond une ligne sur deux + barre doree (categorie/cible depliee).
-    row.bgTex = ns.Style.RowBackground(row)   -- theme Blizzard : fond natif de liste
+    -- Every other row background + gold bar (expanded category/target).
+    row.bgTex = ns.Style.RowBackground(row)   -- Blizzard theme: native list background
     row.zebra = row:CreateTexture(nil, "BACKGROUND")
     row.zebra:SetAllPoints(); row.zebra:SetColorTexture(1, 1, 1, 0.025); row.zebra:Hide()
 
@@ -204,12 +204,12 @@ local function AcquireRow(parent, i)
     row.name = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     row.name:SetJustifyH("LEFT"); row.name:SetWordWrap(false)
 
-    -- Visuels "mascotte" (mode File) : icone, niveau, type, breed. Caches
-    -- par defaut, montres seulement pour les lignes de type "pet".
+    -- "Pet" visuals (Queue mode): icon, level, type, breed. Hidden by default, shown
+    -- only for rows of type "pet".
     row.petIcon = row:CreateTexture(nil, "ARTWORK")
     row.petIcon:SetSize(26, 26); row.petIcon:SetPoint("LEFT", 4, 0)
     row.petIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92); row.petIcon:Hide()
-    -- Niveau : a droite du type (element le plus a droite de la ligne pet).
+    -- Level: right of the type (rightmost element of the pet row).
     row.petLevel = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.petLevel:SetWidth(22); row.petLevel:SetJustifyH("CENTER")
     row.petLevel:SetPoint("RIGHT", -6, 0)
@@ -218,10 +218,10 @@ local function AcquireRow(parent, i)
     row.petBreed = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.petBreed:SetPoint("RIGHT", row.petType, "LEFT", -4, 0)
 
-    -- Marqueur "cette team a un script" : icone de type draconien a droite.
+    -- "This team has a script" marker: dragonkin type icon on the right.
     row.scriptIcon = row:CreateTexture(nil, "OVERLAY")
     row.scriptIcon:SetSize(16, 16); row.scriptIcon:SetPoint("RIGHT", -6, 0)
-    row.scriptIcon:SetTexCoord(0.796875, 0.4921875, 0.50390625, 0.65625)
+    row.scriptIcon:SetTexCoord(unpack(ns.Style.TYPE_COORDS))
     row.scriptIcon:Hide()
 
     row:SetScript("OnEnter", function(self)
@@ -232,7 +232,7 @@ local function AcquireRow(parent, i)
         self.hovered = false; Paint(self)
         if self._type == "pet" and ns.PetCard then ns.PetCard.OnLeave() end
     end)
-    -- Menu clic droit : deux choix (Modifier / Supprimer).
+    -- Right-click menu: two choices (Edit / Delete).
     local function CatMenu(self)
         if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
         MenuUtil.CreateContextMenu(self, function(_, root)
@@ -240,7 +240,7 @@ local function AcquireRow(parent, i)
             root:CreateButton(ns.L("MENU_EDIT_CAT"), function()
                 if ns.CategoryDialog then ns.CategoryDialog.Open(self.catID) end
             end)
-            -- Importer une team directement dans cette categorie (pre-remplie).
+            -- Import a team directly into this category (pre-filled).
             root:CreateButton(ns.L("MENU_IMPORT_TEAM"), function()
                 if ns.TeamShare then ns.TeamShare.OpenImport(self.catID) end
             end)
@@ -259,19 +259,19 @@ local function AcquireRow(parent, i)
         local team = self.team
         MenuUtil.CreateContextMenu(self, function(_, root)
             root:SetTag("MVL_TEAM_ROWMENU")
-            -- Modifier = charger l'equipe au centre pour changer ses attaques.
+            -- Edit = load the team in the center to change its abilities.
             root:CreateButton(ns.L("MENU_EDIT_TEAM"), function()
                 if ns.Teams then ns.Teams.Load(team) end
             end)
-            -- Renommer / changer de categorie (sans charger la compo).
+            -- Rename / change category (without loading the setup).
             root:CreateButton(ns.L("MENU_RENAME_TEAM"), function()
                 if ns.TeamDialog then ns.TeamDialog.OpenEdit(team.id) end
             end)
-            -- Favoris : flag independant de la categorie (voir Categories.TeamsIn).
+            -- Favorites: flag independent from the category (see Categories.TeamsIn).
             root:CreateButton(team.favorite and ns.L("MENU_FAV_REMOVE") or ns.L("MENU_FAV_ADD"), function()
                 if ns.Teams then ns.Teams.ToggleFavorite(team.id) end
             end)
-            -- Exporter : charge la team (comme Modifier) puis ouvre le code.
+            -- Export: loads the team (like Edit), then opens the code.
             root:CreateButton(ns.L("MENU_EXPORT_TEAM"), function()
                 if ns.Teams and ns.TeamShare then ns.Teams.Load(team); ns.TeamShare.OpenExport() end
             end)
@@ -300,7 +300,7 @@ local function AcquireRow(parent, i)
                 ns.Teams.Load(self.team)
             end
         elseif self._type == "pet" then
-            -- Pierre/bandage en cours de ciblage : l'appliquer a cette mascotte.
+            -- Stone/bandage being targeted: apply it to this pet.
             if button ~= "RightButton" and SpellIsTargeting() and C_PetJournal.SpellTargetBattlePet then
                 C_PetJournal.SpellTargetBattlePet(self.petID)
                 return
@@ -313,7 +313,7 @@ local function AcquireRow(parent, i)
         end
     end)
 
-    -- Reordonner les categories (drag cat) ou glisser une mascotte vers un slot.
+    -- Reorder categories (drag a category) or drag a pet to a slot.
     row:RegisterForDrag("LeftButton")
     row:SetScript("OnDragStart", function(self)
         if self._type == "cat" or (self._type == "team" and self.team) then
@@ -350,8 +350,8 @@ local function BuildHeader(panel)
         end)
     end)
 
-    -- Barre "rechercher une team" : bordure carree violette (style demande),
-    -- fonctionnelle (filtre les equipes par nom).
+    -- "Search a team" bar: square purple border (requested style), functional (filters
+    -- teams by name).
     local s = ns.Widgets.MakeSearchBox(panel, ns.L("RIGHT_SEARCH_TEAMS"), function(text)
         searchText = text
         if built then Update() end
@@ -396,21 +396,21 @@ local function Build()
     placeholder:SetPoint("CENTER", scroll)
     placeholder:Hide()
 
-    -- ---- Boutons de mode en bas ----
-    -- Modes de base + modes injectes par un compagnon (ns.rightPanelExtraModes).
-    -- Un mode "custom" masque la liste et delegue son contenu a onShow/onHide.
+    ---- Mode buttons at the bottom ----
+    -- Base modes + modes injected by a companion (ns.rightPanelExtraModes). A "custom"
+    -- mode hides the list and delegates its content to onShow/onHide.
     local baseModes = {
         { key = "teams",  label = ns.L("RIGHT_MODE_TEAMS"),  col = { 0.55, 0.35, 0.90 } },
         { key = "target", label = ns.L("RIGHT_MODE_TARGET"), col = { 0.85, 0.55, 0.20 } },
         { key = "queue",  label = ns.L("RIGHT_MODE_QUEUE"),  col = { 0.88, 0.38, 0.58 } },
     }
     local modeBtns = {}
-    local modeDefs = {}          -- key -> def (pour retrouver onShow/onHide)
-    local activeCustom           -- def custom actuellement affichee
+    local modeDefs = {}          -- key -> def (to find onShow/onHide again)
+    local activeCustom           -- custom def currently shown
 
-    -- Mode "Options" natif, toujours en dernier : a droite de Script quand le
-    -- compagnon est present, sinon a la place de Script. Delegue son contenu a
-    -- ns.OptionsPanel (pas de dependance dure : garde si le module manque).
+    -- Native "Options" mode, always last: right of Script when the companion is present,
+    -- otherwise in place of Script. Delegates its content to ns.OptionsPanel (no hard
+    -- dependency: guarded if the module is missing).
     local optionsMode = {
         key = "options", label = ns.L("RIGHT_MODE_OPTIONS"),
         col = { 0.25, 0.80, 0.55 }, custom = true,
@@ -430,7 +430,7 @@ local function Build()
         mode = key
         for _, b in ipairs(modeBtns) do b:SetActive(b.key == key) end
         local def = modeDefs[key]
-        -- On quitte un mode custom : on le referme proprement.
+        -- Leaving a custom mode: close it properly.
         if activeCustom and activeCustom ~= def and activeCustom.onHide then
             activeCustom.onHide(panel)
         end
@@ -444,7 +444,7 @@ local function Build()
             activeCustom = nil
             listShown = true
             wipe(expanded); Update()
-            -- File vide : petit message.
+            -- Empty queue: small message.
             if key == "queue" and #BuildItems() == 0 then
                 placeholder:SetText(ns.L("QUEUE_EMPTY")); placeholder:Show()
             else
@@ -458,7 +458,7 @@ local function Build()
         wipe(modeBtns); wipe(modeDefs)
         for i, m in ipairs(AllModes()) do
             modeDefs[m.key] = m
-            -- Couleur du mode : texte et contour teintes, fond sombre ; actif = rempli.
+            -- Mode color: tinted text and border, dark background; active = filled.
             local col = m.col or { 0.3, 0.3, 0.35 }
             local b = ns.Style.Button(panel, m.label, 40, 24, {
                 small = true,
@@ -486,7 +486,7 @@ local function Build()
     panel:HookScript("OnSizeChanged", LayoutModeBtns)
     LayoutModeBtns()
 
-    -- Un compagnon enregistre un mode apres coup -> on reconstruit la barre.
+    -- A companion registers a mode afterwards -> rebuild the bar.
     ns.On("MVL_RIGHTMODES_CHANGED", function()
         BuildModeBar(); LayoutModeBtns()
     end)
@@ -496,18 +496,17 @@ local function Build()
     local function UpdateIfShown() if ns.IsFrameShown() then Update() end end
     ns.On("CATS_CHANGED", UpdateIfShown)
     ns.On("TEAMS_CHANGED", UpdateIfShown)
-    -- Deplie la categorie de destination a chaque sauvegarde/deplacement de
-    -- team (TeamStore.Save/SetInfo) : sinon une team fraichement rangee dans
-    -- une categorie repliee (typiquement "Aucune categorie" la 1ere fois)
-    -- semble disparaitre au lieu d'apparaitre a l'endroit choisi.
+    -- Expands the destination category on every team save/move (TeamStore.Save/SetInfo):
+    -- otherwise a team just filed in a collapsed category (typically "Uncategorized" the
+    -- 1st time) seems to disappear instead of appearing where chosen.
     ns.On("TEAM_SAVED", function(_, catID) if catID then expanded[catID] = true end end)
-    -- Le mode de choix du slot XP change l'ordre de la File : on la rafraichit.
+    -- The XP slot pick mode changes the order of the Queue: refresh it.
     ns.On("MVL_OPTIONS_CHANGED", function() if mode == "queue" then Update() end end)
 end
 
 ns.On("MVL_FRAME_READY", Build)
 ns.On("MVL_FRAME_SHOW", function() if built then Update() end end)
--- Un pet monte en niveau : la File "a monter" se met a jour toute seule.
+-- A pet levels up: the "to level" Queue updates by itself.
 ns.RegisterWowEvent("PET_JOURNAL_LIST_UPDATE", function()
     if built and mode == "queue" then Update() end
 end, true)

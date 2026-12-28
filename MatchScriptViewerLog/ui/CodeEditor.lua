@@ -1,9 +1,9 @@
 local addonName, ns = ...
 
 -- ====================================================
--- CODEEDITOR — editeur texte du langage de script (equipe chargee).
--- Champ multi-ligne dans un ScrollFrame maison (largeur suivie sur
--- OnSizeChanged). Valide via ns.Engine.Build a l'enregistrement.
+-- CODEEDITOR: text editor for the script language (loaded team). Multiline field in a
+-- custom ScrollFrame (width followed on OnSizeChanged). Validated with ns.Engine.Build
+-- on save.
 -- ====================================================
 
 local Editor = ns.RegisterModule("CodeEditor", {})
@@ -17,7 +17,7 @@ function Editor.Create(parent)
     f.title:SetPoint("TOPRIGHT", -2, 0)
     f.title:SetJustifyH("LEFT"); f.title:SetWordWrap(false)
 
-    -- Cadre + fond sombre pour la zone de saisie.
+    -- Frame + dark background for the input area.
     local sf = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
     sf:SetPoint("TOPLEFT", 0, -22)
     sf:SetPoint("BOTTOMRIGHT", -24, 54)
@@ -42,13 +42,13 @@ function Editor.Create(parent)
     sf:SetScript("OnMouseDown", function() edit:SetFocus() end)
     f.edit = edit
 
-    -- Message d'erreur / etat.
+    -- Error / status message.
     f.msg = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     f.msg:SetPoint("BOTTOMLEFT", 2, 30)
     f.msg:SetPoint("BOTTOMRIGHT", -2, 30)
     f.msg:SetJustifyH("LEFT")
 
-    -- Bouton Enregistrer.
+    -- Save button.
     local save = ns.Widgets.SmallBtn(f, 100, ns.L("CODE_SAVE"), ns.Widgets.SPEC.purple)
     save:SetPoint("BOTTOMLEFT", 2, 4); save:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -2, 4)
     save:SetScript("OnClick", function()
@@ -62,7 +62,7 @@ function Editor.Create(parent)
         end
     end)
 
-    -- Bouton Supprimer (confirmation).
+    -- Delete button (confirmation).
     local del = ns.Widgets.SmallBtn(f, 100, ns.L("CODE_DELETE"), ns.Widgets.SPEC.red)
     del:SetPoint("BOTTOMLEFT", f, "BOTTOM", 2, 4); del:SetPoint("BOTTOMRIGHT", -2, 4)
     del:SetScript("OnClick", function()

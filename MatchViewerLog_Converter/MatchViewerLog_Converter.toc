@@ -19,7 +19,7 @@
 ## Category-zhCN: 宠物对战
 ## Category-zhTW: 寵物對戰
 
-## -- LOCALISATION (un fichier par langue) --
+## -- LOCALES (one file per language) --
 locales\Locales_frFR.lua
 locales\Locales_enUS.lua
 locales\Locales_deDE.lua
@@ -32,10 +32,10 @@ locales\Locales_koKR.lua
 locales\Locales_zhCN.lua
 locales\Locales_zhTW.lua
 
-## -- NOYAU --
+## -- CORE --
 core\Init.lua
 
-## -- SOURCES D'IMPORT --
+## -- IMPORT SOURCES --
 source\Notes.lua
 source\Import.lua
 source\ImportXufu.lua

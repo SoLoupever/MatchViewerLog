@@ -1,11 +1,11 @@
 local addonName, ns = ...
 
 -- ====================================================
--- JOURNALSWITCH — bascule entre l'interface MVL et le journal Blizzard
--- par defaut. Une case dans l'en-tete de MVL (cochee) affiche le journal
--- Blizzard quand on la decoche ; une case a cote d'Invoquer ramene MVL. Le choix est
--- persistant (ns.Options, cle blizzardJournal) ; la visibilite reelle reste
--- celle decrite dans JournalTakeover (MVL enfant de PetJournal).
+-- JOURNALSWITCH: switches between the MVL interface and the default Blizzard journal. A
+-- checkbox in the MVL header (checked) shows the Blizzard journal when unchecked; a
+-- checkbox next to Summon brings MVL back. The choice is persistent (ns.Options, key
+-- blizzardJournal); actual visibility is still the one described in JournalTakeover (MVL
+-- is a child of PetJournal).
 -- ====================================================
 
 local Switch = ns.RegisterModule("JournalSwitch", {})
@@ -32,14 +32,14 @@ function Switch.Set(blizz)
     Apply()
 end
 
--- Au-dessus du NineSlice du cadre (niveau fixe, recouvre sinon les enfants).
+-- Above the frame's NineSlice (fixed level, otherwise it covers the children).
 local function AboveNineSlice(btn, owner)
     local ns9 = owner and owner.NineSlice
     if ns9 then btn:SetFrameLevel(ns9:GetFrameLevel() + 1) end
 end
 
--- Case dans l'interface MVL (a droite du compteur de hauts faits) :
--- cochee = MVL actif ; la decocher ouvre le journal Blizzard.
+-- Checkbox in the MVL interface (right of the achievement counter): checked = MVL
+-- active; unchecking it opens the Blizzard journal.
 local function BuildMvlCheck(frame)
     local c = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
     c:SetSize(24, 24)
@@ -58,7 +58,7 @@ local function BuildMvlCheck(frame)
     backChk = c
 end
 
--- Case dans le journal Blizzard, a droite du bouton Invoquer.
+-- Checkbox in the Blizzard journal, right of the Summon button.
 local function BuildUseCheck()
     if not (PetJournal and CollectionsJournal) then return end
     local c = CreateFrame("CheckButton", nil, PetJournal, "UICheckButtonTemplate")
@@ -85,7 +85,7 @@ local function BuildUseCheck()
     useChk = c
 end
 
--- Ne force pas Show/Hide ici : JournalTakeover decide de l'etat initial.
+-- Do not force Show/Hide here: JournalTakeover decides the initial state.
 ns.On("MVL_FRAME_READY", function()
     BuildMvlCheck(ns.Frame.frame)
     BuildUseCheck()

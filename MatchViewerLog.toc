@@ -21,7 +21,7 @@
 ## Category-zhCN: 宠物对战
 ## Category-zhTW: 寵物對戰
 
-## -- LOCALISATION (un fichier par langue) --
+## -- LOCALES (one file per language) --
 locales\Locales_frFR.lua
 locales\Locales_enUS.lua
 locales\Locales_deDE.lua
@@ -34,36 +34,41 @@ locales\Locales_koKR.lua
 locales\Locales_zhCN.lua
 locales\Locales_zhTW.lua
 
-## -- NOYAU --
+## -- CORE --
 core\Init.lua
 core\Const.lua
 core\Events.lua
 core\PublicAPI.lua
 core\SlashCmd.lua
 
-## -- FONCTIONNALITES --
-fonctionnalite\petinfo\Breed.lua
-fonctionnalite\petinfo\PetTeams.lua
-fonctionnalite\Categories.lua
-fonctionnalite\TeamStore.lua
-fonctionnalite\TeamQueue.lua
-fonctionnalite\TeamTargets.lua
-fonctionnalite\TeamNotes.lua
-fonctionnalite\TeamLoadout.lua
-fonctionnalite\TeamResolve.lua
-fonctionnalite\TeamCaging.lua
-fonctionnalite\Selection.lua
-fonctionnalite\PetUnwrap.lua
-fonctionnalite\TeamShare.lua
-fonctionnalite\ImportDetect.lua
-fonctionnalite\PetListExt.lua
-fonctionnalite\PetSort.lua
-fonctionnalite\Options.lua
-fonctionnalite\Theme.lua
-fonctionnalite\JournalFilters.lua
+## -- FEATURES --
+features\petinfo\Breed.lua
+features\petinfo\PetTeams.lua
+features\Categories.lua
+features\TeamStore.lua
+features\TeamCurrent.lua
+features\TeamRandom.lua
+features\TeamQueue.lua
+features\TeamTargets.lua
+features\TeamNotes.lua
+features\TeamLoadout.lua
+features\TeamResolve.lua
+features\TeamCaging.lua
+features\Selection.lua
+features\PetUnwrap.lua
+features\TeamShare.lua
+features\ImportDetect.lua
+features\PetListExt.lua
+features\PetSort.lua
+features\Options.lua
+features\Theme.lua
+features\JournalFilters.lua
 
-## -- INTERFACE --
+## -- UI --
 ui\Style.lua
+ui\StyleButtons.lua
+ui\StyleArt.lua
+ui\StyleWindows.lua
 ui\Widgets.lua
 ui\ScrollSkin.lua
 ui\petinfo\PetTeamBadge.lua
@@ -71,6 +76,8 @@ ui\MainFrame.lua
 ui\AchievementButton.lua
 ui\LeftPanel.lua
 ui\TypeBar.lua
+ui\CenterAbilities.lua
+ui\CenterSlots.lua
 ui\CenterPanel.lua
 ui\RightPanelDnD.lua
 ui\RightPanel.lua
@@ -91,7 +98,7 @@ ui\BattleNotesButton.lua
 ui\TargetPrompt.lua
 ui\OptionsPanel.lua
 
-## -- PRISE EN CHARGE DU JOURNAL BLIZZARD --
+## -- BLIZZARD JOURNAL TAKEOVER --
 hook\JournalTakeover.lua
 hook\JournalFilterDropdown.lua
 hook\JournalSwitch.lua

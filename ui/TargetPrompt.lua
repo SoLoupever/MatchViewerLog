@@ -1,12 +1,12 @@
 local addonName, ns = ...
 
--- Petite fenetre "Charger l'equipe" au ciblage d'un PNJ, MVL ferme.
+-- Small "Load the team" window when targeting an NPC while MVL is closed.
 
 ns.RegisterModule("TargetPrompt", {})
 
 local frame
 local teams, idx = nil, 1
-local known  -- [npcID] = true, reconstruit apres TEAMS_CHANGED
+local known  -- [npcID] = true, rebuilt after TEAMS_CHANGED
 
 local function HasTeam(npcID)
     if not known then
@@ -50,7 +50,7 @@ local function Load()
     local team = teams and teams[idx]
     if not team then return end
     ns.Teams.Load(team)
-    ns.Teams.ApplyLoadout()  -- la synchro auto ne tourne que fenetre ouverte
+    ns.Teams.ApplyLoadout()  -- auto sync only runs while the window is open
     print("|cff4da6ffMatchViewerLog|r " .. ns.L("TPROMPT_LOADED"):format(team.name or ""))
     Hide()
 end

@@ -1,17 +1,18 @@
 local addonName, ns = ...
 
 -- ====================================================
--- WIDGETS — petits composants UI reutilises par plusieurs panneaux
--- (jusqu'ici copies-colles entre LeftPanel et RightPanel).
+-- WIDGETS: small UI components reused by several panels (previously copy-pasted between
+-- LeftPanel and RightPanel).
 -- ====================================================
 
 local Widgets = ns.RegisterModule("Widgets", {})
 ns.Widgets = Widgets
 
--- Barre de recherche a bordure carree doree (loupe + texte d'invite).
--- onChanged(text) est appele a chaque frappe. Retourne l'EditBox.
+-- Search bar with a square gold border (magnifier + prompt text). onChanged(text) is
+-- called on every keystroke. Returns the EditBox.
 function Widgets.MakeSearchBox(parent, placeholder, onChanged)
-    -- Theme Blizzard : SearchBoxTemplate natif (loupe, croix et texte d'invite inclus).
+    -- Blizzard theme: native SearchBoxTemplate (magnifier, cross and prompt text
+    -- included).
     if ns.Style.IsBlizzard() then
         local sb = ns.Style.TryTemplate("EditBox", parent, "SearchBoxTemplate")
         if sb then
@@ -32,7 +33,7 @@ function Widgets.MakeSearchBox(parent, placeholder, onChanged)
     ic:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
     local ph = e:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     ph:SetPoint("LEFT", 24, 0); ph:SetText(placeholder or "")
-    -- Croix d'effacement : visible seulement quand il y a du texte.
+    -- Clear cross: visible only when there is text.
     local clr = CreateFrame("Button", nil, e)
     clr:SetSize(16, 16); clr:SetPoint("RIGHT", -4, 0); clr:Hide()
     local ct = clr:CreateTexture(nil, "ARTWORK")

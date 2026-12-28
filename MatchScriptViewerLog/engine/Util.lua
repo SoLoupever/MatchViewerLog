@@ -1,9 +1,9 @@
 local addonName, ns = ...
 
 -- ====================================================
--- ENGINE/UTIL — portage fidele des utilitaires de parsing de
--- tdBattlePetScript (auteur original : DengSir). Ne depend que de
--- C_PetBattles / C_PetJournal / globales standard. Aucune string UI.
+-- ENGINE/UTIL: faithful port of tdBattlePetScript's parsing utilities (original author:
+-- DengSir). Only depends on C_PetBattles / C_PetJournal / standard globals. No UI
+-- strings.
 -- ====================================================
 
 ns.Engine = ns.Engine or {}

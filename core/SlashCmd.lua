@@ -1,13 +1,13 @@
 local addonName, ns = ...
 
--- /mvl : ouvre le Codex sur l'onglet mascottes. /mvl debug : bascule le debug.
+-- /mvl: opens the Codex on the pets tab. /mvl debug: toggles debug.
 
 SLASH_MATCHVIEWERLOG1 = "/mvl"
 SLASH_MATCHVIEWERLOG2 = "/matchviewerlog"
 
--- Ouvre/ferme le Codex sur l'onglet mascottes : c'est le journal
--- Blizzard qui est ouvert, et JournalTakeover met MatchViewerLog a sa
--- place. Aucune fenetre autonome : une seule fenetre, celle du Codex.
+-- Opens/closes the Codex on the pets tab: the Blizzard journal is what opens, and
+-- JournalTakeover puts MatchViewerLog in its place. No standalone window: a single
+-- window, the Codex one.
 local function OpenPetJournal()
     if CollectionsJournal and CollectionsJournal:IsShown() then
         HideUIPanel(CollectionsJournal)
@@ -32,7 +32,7 @@ SlashCmdList["MATCHVIEWERLOG"] = function(msg)
     end
 
     if msg == "import" then
-        -- L'import Rematch vit dans MatchViewerLog_Converter (dependance).
+        -- The Rematch import lives in MatchViewerLog_Converter (dependency).
         if MatchViewerLog_Converter then
             MatchViewerLog_Converter.Diagnose()
             MatchViewerLog_Converter.ImportRematch(true)

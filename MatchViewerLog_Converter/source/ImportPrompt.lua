@@ -1,6 +1,6 @@
 local addonName, ns = ...
 
--- Demande l'accord avant le premier import Rematch.
+-- Asks for consent before the first Rematch import.
 
 local MVL    = ns.MVL
 local Import = ns.modules.Import
@@ -9,7 +9,7 @@ local DIALOG = "MATCHVIEWERLOG_REMATCH_IMPORT"
 local function Accept()
     local categories, teams = Import.Run(false)
     print("|cff4da6ffMatchViewerLog|r " .. ns.L("IMPORT_DONE"):format(teams, categories))
-    -- Scripts apres les equipes (rattachement), seulement si MSVL est la.
+    -- Scripts after the teams (attachment), only if MSVL is there.
     if ns.API.ImportTd and _G.TD_DB_BATTLEPETSCRIPT_GLOBAL then ns.API.ImportTd(true) end
 end
 

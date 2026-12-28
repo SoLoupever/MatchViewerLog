@@ -1,10 +1,9 @@
 local addonName, ns = ...
 
 -- ====================================================
--- DISCORDDIALOG — popup avec le lien du serveur Discord dans un EditBox
--- pre-selectionne (Ctrl+C). Meme patron que TeamShareDialog (fenetre
--- deplacable, fermable via le bouton ou Echap) : pas d'API WoW pour ouvrir
--- une URL dans le navigateur, donc "controlable" = copiable.
+-- DISCORDDIALOG: popup with the Discord server link in a preselected EditBox (Ctrl+C).
+-- Same pattern as TeamShareDialog (movable window, closed by the button or Escape):
+-- there is no WoW API to open a URL in the browser, so "controllable" = copyable.
 -- ====================================================
 
 local Discord = ns.RegisterModule("DiscordDialog", {})
@@ -39,7 +38,7 @@ local function EnsureDlg()
     dlg.hintFS:SetPoint("TOP", 0, -38)
     dlg.hintFS:SetText(ns.L("DISCORD_HINT"))
 
-    -- Zone de lien (EditBox mono-ligne, meme habillage que TeamShareDialog).
+    -- Link area (single-line EditBox, same styling as TeamShareDialog).
     local box = CreateFrame("Frame", nil, dlg, "BackdropTemplate")
     box:SetPoint("TOPLEFT", 16, -58); box:SetPoint("TOPRIGHT", -16, -58); box:SetHeight(22)
     box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })

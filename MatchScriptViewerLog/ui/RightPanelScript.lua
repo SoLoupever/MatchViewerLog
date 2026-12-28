@@ -1,11 +1,10 @@
 local addonName, ns = ...
 
 -- ====================================================
--- RIGHTPANELSCRIPT — injecte le mode "Script" a droite de "File"
--- dans le panneau droit de MVL (via RegisterRightPanelMode). Edite le
--- script "code" de l'equipe CHARGEE. Bouton d'import des scripts
--- . Bouton "Enregistrer" = interrupteur de
--- l'enregistrement de combat (rouge quand actif), cf. BattleRecorder.
+-- RIGHTPANELSCRIPT: injects the "Script" mode to the right of "Queue" in MVL's right
+-- panel (through RegisterRightPanelMode). Edits the "code" script of the LOADED team.
+-- Script import button. "Record" button = battle recording switch (red when active), see
+-- BattleRecorder.
 -- ====================================================
 
 ns.RegisterModule("RightPanelScript", {})
@@ -13,7 +12,7 @@ ns.RegisterModule("RightPanelScript", {})
 local PAD = 8
 local container, codeEditor, headerBtn, hintFS, recordBtn
 
--- Bouton Enregistrer : etat actif (rouge en theme MVL) quand l'enregistrement est arme.
+-- Record button: active state (red in the MVL theme) while recording is armed.
 local RECORD_SPEC = {
     bg = { 0.14, 0.12, 0.18, 1 }, border = { 0.40, 0.30, 0.55, 1 }, small = true,
     activeBg = { 0.45, 0.07, 0.07, 1 }, activeBorder = { 1, 0.25, 0.25, 1 },
@@ -22,7 +21,7 @@ local function PaintRecordBtn(b)
     b:SetActive(ns.Recorder.IsArmed())
 end
 
--- teamID actuellement edite = equipe chargee dans MVL.
+-- teamID being edited = team loaded in MVL.
 function ns.CurrentEditTeam()
     local cur = ns.MVL.GetCurrentTeam()
     return cur and cur.sourceTeamID or nil
@@ -54,7 +53,7 @@ local function BuildContainer(panel)
     container:SetPoint("TOPLEFT", PAD, -PAD - 30)
     container:SetPoint("BOTTOMRIGHT", -PAD, 34)
 
-    -- En-tete : menu des equipes scriptees.
+    -- Header: menu of scripted teams.
     headerBtn = ns.MVL.Picker(container)
     headerBtn:SetPoint("TOPLEFT", 0, 0); headerBtn:SetPoint("TOPRIGHT", 0, 0)
     headerBtn:SetScript("OnClick", function(self)
@@ -70,9 +69,8 @@ local function BuildContainer(panel)
         end)
     end)
 
-    -- Rangee A : Enregistrer (interrupteur d'enregistrement de combat) +
-    -- Code (repere visuel, forme unique desormais) + Deployer (occupe tout
-    -- l'espace restant a droite jusqu'au bord).
+    -- Row A: Record (battle recording switch) + Code (visual cue, now the only form) +
+    -- Deploy (takes all the remaining space up to the right edge).
     local saveBtn = SmallBtn(container, 70, ns.L("SCRIPT_SAVE_BTN"), RECORD_SPEC)
     saveBtn:SetPoint("TOPLEFT", headerBtn, "BOTTOMLEFT", 0, -4)
     PaintRecordBtn(saveBtn)
@@ -94,7 +92,7 @@ local function BuildContainer(panel)
     deployBtn:SetPoint("TOPRIGHT", headerBtn, "BOTTOMRIGHT", 0, -4)
     deployBtn:SetScript("OnClick", function() if ns.Deploy then ns.Deploy.Current(true) end end)
 
-    -- Rangee B : import pleine largeur.
+    -- Row B: full-width import.
     local importBtn = SmallBtn(container, 120, ns.L("SCRIPT_IMPORT_TD"))
     importBtn:SetPoint("TOPLEFT", saveBtn, "BOTTOMLEFT", 0, -4)
     importBtn:SetPoint("TOPRIGHT", deployBtn, "BOTTOMRIGHT", 0, -4)
@@ -112,7 +110,7 @@ local function BuildContainer(panel)
     container:Hide()
 end
 
--- Enregistrement du mode aupres de MVL (a droite de File).
+-- Registers the mode with MVL (to the right of Queue).
 ns.MVL.RegisterRightPanelMode({
     key    = "script",
     label  = ns.L("MODE_SCRIPT"),

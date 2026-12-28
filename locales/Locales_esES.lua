@@ -55,6 +55,7 @@ ns._locales.esES = {
     OPT_XP_RANDOM         = "Aleatoria en cada duelo",
     OPT_XP_LOWEST         = "Primero el nivel más bajo",
     OPT_BASENAME          = "Mostrar nombres base (ignorar renombrados)",
+    OPT_SHOW_AUTHOR       = "Mostrar el nombre del creador",
     OPT_THEME_LABEL       = "Tema de la interfaz:",
     THEME_MVL             = "MatchViewerLog",
     THEME_BLIZZARD        = "Blizzard",

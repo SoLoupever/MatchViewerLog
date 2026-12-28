@@ -1,9 +1,8 @@
 local addonName, ns = ...
 
 -- ====================================================
--- PETTEAMBADGE — pastille "mascotte deja dans une team" +
--- infobulle listant les teams (nom + categorie). Reutilisee
--- par la liste de gauche et la PetCard.
+-- PETTEAMBADGE: "pet already in a team" badge + tooltip listing the teams (name +
+-- category). Reused by the left list and the PetCard.
 -- ====================================================
 
 local Badge = ns.RegisterModule("PetTeamBadge", {})
@@ -35,7 +34,7 @@ local function ShowTip(self)
     GameTooltip:Show()
 end
 
--- Relaie un script de la pastille a son parent (la ligne ou la carte).
+-- Relays a script of the badge to its parent (the row or the card).
 local function Forward(script)
     return function(self, ...)
         local p = self:GetParent()
@@ -44,8 +43,8 @@ local function Forward(script)
     end
 end
 
--- tipAnchor : ancrage GameTooltip. onEnter/onLeave : relais optionnels
--- (ex. garder la PetCard ouverte quand la souris passe sur la pastille).
+-- tipAnchor: GameTooltip anchor. onEnter/onLeave: optional relays (e.g. keep the PetCard
+-- open while the mouse is over the badge).
 function Badge.Create(parent, size, tipAnchor, onEnter, onLeave)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(size, size)
@@ -53,7 +52,7 @@ function Badge.Create(parent, size, tipAnchor, onEnter, onLeave)
     b.tex = b:CreateTexture(nil, "ARTWORK")
     b.tex:SetAllPoints()
     b.tex:SetTexture(ICON)
-    -- SetPropagateMouseClicks est protegee en combat : on relaie a la main.
+    -- SetPropagateMouseClicks is protected in combat: relay by hand.
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b:RegisterForDrag("LeftButton")
     b:SetScript("OnClick", Forward("OnClick"))
@@ -68,7 +67,7 @@ function Badge.Create(parent, size, tipAnchor, onEnter, onLeave)
     end)
     b:Hide()
 
-    -- petID nil/non utilisee -> masquee.
+    -- petID nil/unused -> hidden.
     function b:SetPetID(petID)
         self.petID = petID
         self:SetShown(petID ~= nil and #ns.PetTeams.Get(petID) > 0)

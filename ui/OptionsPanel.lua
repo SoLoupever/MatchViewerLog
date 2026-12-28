@@ -1,20 +1,20 @@
 local addonName, ns = ...
 
 -- ====================================================
--- OPTIONSPANEL — contenu du mode "Options" du panneau droit. Construit un
--- conteneur (comme RightPanelScript) affiche/masque par le mode. Ne stocke
--- rien : lit/ecrit l'etat via ns.Options. Aucune string en dur (ns.L).
+-- OPTIONSPANEL: content of the "Options" mode of the right panel. Builds a container
+-- (like RightPanelScript) shown/hidden by the mode. Stores nothing: reads/writes the
+-- state through ns.Options. No hardcoded string (ns.L).
 -- ====================================================
 
 local OptionsPanel = ns.RegisterModule("OptionsPanel", {})
 ns.OptionsPanel = OptionsPanel
 
-local container, sortBtn, nbCheck, xpBtn, xpAddAllBtn, baseCheck, themeBtn, themeNote
--- Controles injectes par un compagnon (ns.optionControls) : frames deja poses
--- + ancre du dernier, pour empiler le suivant en dessous.
+local container, sortBtn, nbCheck, xpBtn, xpAddAllBtn, baseCheck, authorCheck, themeBtn, themeNote
+-- Controls injected by a companion (ns.optionControls): frames already placed + anchor
+-- of the last one, to stack the next one below.
 local extraCtrls, extraAnchor = {}, nil
 
--- Ordre des choix du menu + cle de libelle associee.
+-- Order of the menu choices + associated label key.
 local SORT_ORDER, SORT_LABEL = ns.PetSort.ORDER, ns.PetSort.LABEL
 
 local function SortLabel(mode)
@@ -23,7 +23,7 @@ local function SortLabel(mode)
     return ns.L(SORT_LABEL[mode] or "OPT_SORT_LEVEL_NAME")
 end
 
--- Modes du slot aleatoire "XP" (file d'XP).
+-- Modes of the random "XP" slot (XP queue).
 local XP_ORDER = { "closest25", "closest25_rare", "random", "lowest" }
 local XP_LABEL = {
     closest25      = "OPT_XP_CLOSEST25",
@@ -33,10 +33,10 @@ local XP_LABEL = {
 }
 local function XpLabel(mode) return ns.L(XP_LABEL[mode] or "OPT_XP_CLOSEST25") end
 
--- Bouton-selecteur generique (rendu par ns.Style selon le theme).
+-- Generic picker button (rendered by ns.Style according to the theme).
 local MakePicker = function(parent) return ns.Style.Picker(parent) end
 
--- Theme : le changement n'est applique qu'au rechargement de l'interface.
+-- Theme: the change is only applied when the interface reloads.
 local function ThemeLabel(id) return ns.L(ns.Theme.LABEL[id] or "THEME_MVL") end
 
 StaticPopupDialogs["MATCHVIEWERLOG_THEME_RELOAD"] = {
@@ -46,7 +46,7 @@ StaticPopupDialogs["MATCHVIEWERLOG_THEME_RELOAD"] = {
     timeout = 0, whileDead = true, hideOnEscape = true,
 }
 
--- File d'XP : ajout de toutes les mascottes < niveau max, apres confirmation.
+-- XP queue: add all pets < max level, after confirmation.
 StaticPopupDialogs["MATCHVIEWERLOG_QUEUE_ADD_ALL"] = {
     text = string.format(ns.L("QUEUE_ADD_ALL_CONFIRM"), ns.MAX_PET_LEVEL),
     button1 = YES, button2 = NO,
@@ -58,7 +58,7 @@ StaticPopupDialogs["MATCHVIEWERLOG_QUEUE_ADD_ALL"] = {
     timeout = 0, whileDead = true, hideOnEscape = true,
 }
 
--- Pose les controles compagnons pas encore batis, empiles sous le dernier.
+-- Places the companion controls not built yet, stacked under the last one.
 local function BuildExtras()
     if not container then return end
     local defs = ns.optionControls or {}
@@ -72,7 +72,7 @@ local function BuildExtras()
             extraAnchor = frame
             extraCtrls[i] = { def = def, frame = frame }
         else
-            extraCtrls[i] = { def = def }   -- echec : on ne reessaie pas en boucle
+            extraCtrls[i] = { def = def }   -- failed: do not retry in a loop
         end
     end
 end
@@ -89,7 +89,7 @@ local function Build(panel)
     local sortLbl = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     sortLbl:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -16); sortLbl:SetText(ns.L("OPT_SORT_LABEL"))
 
-    -- Selecteur d'ordre de la liste de gauche.
+    -- Order picker of the left list.
     sortBtn = MakePicker(container)
     sortBtn:SetPoint("TOPLEFT", sortLbl, "BOTTOMLEFT", 0, -4)
     sortBtn:SetPoint("RIGHT", container, "RIGHT", -2, 0)
@@ -108,7 +108,7 @@ local function Build(panel)
         end)
     end)
 
-    -- Mascottes non-combattantes en dernier.
+    -- Non-battle pets last.
     nbCheck = CreateFrame("CheckButton", nil, container, "UICheckButtonTemplate")
     nbCheck:SetSize(24, 24)
     nbCheck:SetPoint("TOPLEFT", sortBtn, "BOTTOMLEFT", -2, -16)
@@ -121,7 +121,7 @@ local function Build(panel)
         ns.Options.Set("nonBattleLast", self:GetChecked() and true or false)
     end)
 
-    -- File d'XP : choix de la mascotte du slot aleatoire "XP".
+    -- XP queue: which pet the random "XP" slot picks.
     local xpLbl = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     xpLbl:SetPoint("TOPLEFT", nbCheck, "BOTTOMLEFT", 2, -16); xpLbl:SetText(ns.L("OPT_XP_LABEL"))
     xpBtn = MakePicker(container)
@@ -152,7 +152,7 @@ local function Build(panel)
     end)
     xpAddAllBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
 
-    -- Afficher les mascottes renommees avec leur nom de base.
+    -- Show renamed pets with their base name.
     baseCheck = CreateFrame("CheckButton", nil, container, "UICheckButtonTemplate")
     baseCheck:SetSize(24, 24)
     baseCheck:SetPoint("TOPLEFT", xpAddAllBtn, "BOTTOMLEFT", -2, -16)
@@ -165,9 +165,22 @@ local function Build(panel)
         ns.Options.Set("baseName", self:GetChecked() and true or false)
     end)
 
-    -- Theme de l'interface (applique au rechargement).
+    -- Creator's name in the window title.
+    authorCheck = CreateFrame("CheckButton", nil, container, "UICheckButtonTemplate")
+    authorCheck:SetSize(24, 24)
+    authorCheck:SetPoint("TOPLEFT", baseCheck, "BOTTOMLEFT", 0, -8)
+    authorCheck.label = authorCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    authorCheck.label:SetPoint("LEFT", authorCheck, "RIGHT", 2, 0)
+    authorCheck.label:SetPoint("RIGHT", container, "RIGHT", -2, 0)
+    authorCheck.label:SetJustifyH("LEFT"); authorCheck.label:SetWordWrap(true)
+    authorCheck.label:SetText(ns.L("OPT_SHOW_AUTHOR"))
+    authorCheck:SetScript("OnClick", function(self)
+        ns.Options.Set("showAuthor", self:GetChecked() and true or false)
+    end)
+
+    -- Interface theme (applied on reload).
     local themeLbl = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    themeLbl:SetPoint("TOPLEFT", baseCheck, "BOTTOMLEFT", 2, -16); themeLbl:SetText(ns.L("OPT_THEME_LABEL"))
+    themeLbl:SetPoint("TOPLEFT", authorCheck, "BOTTOMLEFT", 2, -16); themeLbl:SetText(ns.L("OPT_THEME_LABEL"))
     themeBtn = MakePicker(container)
     themeBtn:SetPoint("TOPLEFT", themeLbl, "BOTTOMLEFT", 0, -4)
     themeBtn:SetPoint("RIGHT", container, "RIGHT", -2, 0)
@@ -191,20 +204,21 @@ local function Build(panel)
     themeNote:SetJustifyH("LEFT"); themeNote:SetWordWrap(true)
     themeNote:SetText(ns.L("THEME_PENDING")); themeNote:Hide()
 
-    -- Options natives posees : les compagnons s'empilent en dessous.
+    -- Native options placed: companions stack below.
     extraAnchor = themeNote
     BuildExtras()
 
     container:Hide()
 end
 
--- Aligne les controles sur l'etat persiste (a chaque ouverture).
+-- Aligns the controls with the persisted state (on every opening).
 local function Sync()
     if not container then return end
     sortBtn.fs:SetText(SortLabel(ns.Options.Get("sort")))
     nbCheck:SetChecked(ns.Options.Get("nonBattleLast") and true or false)
     xpBtn.fs:SetText(XpLabel(ns.Options.Get("xpPick")))
     baseCheck:SetChecked(ns.Options.Get("baseName") and true or false)
+    authorCheck:SetChecked(ns.Options.Get("showAuthor") and true or false)
     themeBtn.fs:SetText(ThemeLabel(ns.Theme.Saved()))
     themeNote:SetShown(ns.Theme.PendingReload())
     for _, c in ipairs(extraCtrls) do
@@ -222,8 +236,8 @@ function OptionsPanel.OnHide()
     if container then container:Hide() end
 end
 
--- Un compagnon enregistre un controle apres coup : on le pose si le panneau
--- existe deja (sinon Build s'en chargera a la premiere ouverture).
+-- A companion registers a control afterwards: place it if the panel already exists
+-- (otherwise Build will do it on first opening).
 ns.On("MVL_OPTIONCTRLS_CHANGED", function()
     if not container then return end
     BuildExtras()

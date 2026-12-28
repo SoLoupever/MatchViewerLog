@@ -1,6 +1,6 @@
 local addonName, ns = ...
 
--- Niveau (precis ou plage) et breeds d'un slot aleatoire.
+-- Level (exact or range) and breeds of a random slot.
 
 local Dialog = ns.RegisterModule("RandomLevelDialog", {})
 ns.RandomLevelDialog = Dialog
@@ -23,7 +23,7 @@ end
 local function Validate()
     local level = ns.Teams.MakeLevel(tonumber(dlg.from:GetText()), tonumber(dlg.to:GetText()))
     if not level then return end
-    -- Sans BPBID, on conserve le filtre deja enregistre.
+    -- Without BPBID, keep the filter already saved.
     local breeds = dlg.breeds
     if ns.Breed.IsAvailable() then breeds = ns.Breed.FromSet(selected) end
     ns.Teams.SetRandom(dlg.slot, dlg.kind, level, breeds)
@@ -116,7 +116,7 @@ local function Build()
     ok:SetPoint("BOTTOM", 0, 14)
     ok:SetScript("OnClick", Validate)
 
-    -- La fenetre MVL fermee, le choix n'a plus de sens.
+    -- With the MVL window closed, the choice no longer makes sense.
     ns.On("MVL_FRAME_HIDE", function() dlg:Hide() end)
 end
 

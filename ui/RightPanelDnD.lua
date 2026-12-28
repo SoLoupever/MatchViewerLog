@@ -1,16 +1,16 @@
 local addonName, ns = ...
 
 -- ====================================================
--- RIGHTPANELDND — glisser-deposer visuel des lignes du panneau droit
--- (reordonner categories / equipes) : fantome semi-transparent + ligne
--- d'insertion. Extrait de RightPanel ; celui-ci injecte la liste des lignes
--- et la hauteur de ligne via DnD.Init, et delegue Start/Finish.
+-- RIGHTPANELDND: visual drag and drop of the right panel rows (reorder categories /
+-- teams): semi-transparent ghost + insertion line. Extracted from RightPanel, which
+-- injects the list of rows and the row height through DnD.Init and delegates
+-- Start/Finish.
 -- ====================================================
 
 local DnD = ns.RegisterModule("RightPanelDnD", {})
 ns.RightPanelDnD = DnD
 
--- Injectes par RightPanel.Build (memes references que le panneau).
+-- Injected by RightPanel.Build (same references as the panel).
 local rows, ROW_H
 function DnD.Init(rowList, rowHeight)
     rows = rowList
@@ -19,17 +19,17 @@ end
 
 local drag = { active = false }
 local ghost, dropLine
-local UpdateDropTarget      -- forward (utilisee par le OnUpdate du fantome)
+local UpdateDropTarget      -- forward (used by the ghost's OnUpdate)
 
 local function RowID(row)
     if drag.kind == "cat" then return row.catID end
     return row.team and row.team.id
 end
 
--- Lignes visibles compatibles avec le drag en cours (memes categorie/type).
--- Calculee une seule fois par StartDrag (le lot de lignes ne change pas en
--- cours de drag) : evite de rescanner "rows" et de reallouer une table a
--- chaque OnUpdate du fantome (~60 fois/seconde pendant un drag).
+-- Visible rows compatible with the current drag (same category/type). Computed only once
+-- by StartDrag (the set of rows does not change during a drag): avoids rescanning "rows"
+-- and reallocating a table on every OnUpdate of the ghost (~60 times/second while
+-- dragging).
 local function DraggableRows()
     local out = {}
     for _, row in ipairs(rows) do
@@ -57,7 +57,7 @@ local function EnsureGhost()
     ghost.text:SetJustifyH("LEFT"); ghost.text:SetWordWrap(false)
     ghost:Hide()
 
-    -- Ligne d'insertion : frame dediee au-dessus des lignes (strata DIALOG).
+    -- Insertion line: dedicated frame above the rows (DIALOG strata).
     local holder = CreateFrame("Frame", nil, ghost:GetParent())
     holder:SetFrameStrata("DIALOG")
     dropLine = holder:CreateTexture(nil, "OVERLAY")
@@ -73,8 +73,8 @@ local function EnsureGhost()
     end)
 end
 
--- Positionne la ligne d'insertion sur le bord haut ("top") ou bas ("bottom")
--- de la ligne visee.
+-- Places the insertion line on the top ("top") or bottom ("bottom") edge of the targeted
+-- row.
 local function PlaceLine(row, edge)
     dropLine:ClearAllPoints()
     local corner = (edge == "top") and "TOPLEFT" or "BOTTOMLEFT"
@@ -84,7 +84,7 @@ local function PlaceLine(row, edge)
     dropLine:Show()
 end
 
--- Recalcule la cible d'insertion (avant quelle ligne, ou en fin) et l'apercu.
+-- Recomputes the insertion target (before which row, or at the end) and the preview.
 UpdateDropTarget = function()
     drag.beforeID, drag.atEnd = nil, false
     if dropLine then dropLine:Hide() end
@@ -105,7 +105,7 @@ UpdateDropTarget = function()
             return
         end
     end
-    -- Hors des lignes : au-dessus de la premiere -> debut ; sinon -> fin.
+    -- Outside the rows: above the first -> beginning; otherwise -> end.
     local first, last = sib[1], sib[#sib]
     if first:GetTop() and cy > first:GetTop() then
         drag.beforeID = RowID(first); PlaceLine(first, "top")
@@ -121,8 +121,8 @@ local function StartDrag(row)
     drag.id = RowID(row)
     drag.category = (row._type == "team") and row.team and row.team.category or nil
     drag.sourceRow = row
-    drag.siblings = DraggableRows()   -- fige le lot compatible pour toute la duree du drag
-    row:SetAlpha(0.35)          -- la ligne saisie s'estompe (elle "part" dans le fantome)
+    drag.siblings = DraggableRows()   -- freezes the compatible set for the whole drag
+    row:SetAlpha(0.35)          -- the grabbed row fades (it "leaves" into the ghost)
     ghost.text:SetText(row.name:GetText() or "")
     ghost:Show()
 end

@@ -1,11 +1,10 @@
 local addonName, ns = ...
 
 -- ====================================================
--- REMATCH — recupere groupes/teams de Rematch en LISANT ses SavedVariables
--- (globales chargees par l'addon quand il est actif). Anti-doublon par cle
--- (nom + mascottes). Import AUTOMATIQUE a la connexion : aucune commande requise.
--- Ecrit dans MatchViewerLogDB via l'API publique de MVL (aucun acces aux
--- internes de MatchViewerLog). Rien sans accord du joueur.
+-- REMATCH: fetches groups/teams from Rematch by READING its SavedVariables (globals
+-- loaded by the addon when it is enabled). Deduplicated by key (name + pets). AUTOMATIC
+-- import at login: no command required. Writes to MatchViewerLogDB through MVL's public
+-- API (no access to MatchViewerLog internals). Nothing without the player's consent.
 -- ====================================================
 
 local MVL = ns.MVL
@@ -26,11 +25,11 @@ local function Count(t)
     return n
 end
 
--- Decode un tag Rematch (voir Rematch/process/petTags.lua) en 3 abilityID.
--- Format : 3 chiffres base32 (choix 0/1/2 par palier) + breed + speciesID,
--- ex "22201A5" -> paliers 2/2/2, breed 0, speciesID base32 "1A5".
--- Choix 1 = list[tier], choix 2 = list[tier+3] (meme convention que Deploy.lua).
--- Renvoie nil si le tag est absent, special (ZL/ZI/ZR...) ou pas assez long.
+-- Decodes a Rematch tag (see Rematch/process/petTags.lua) into 3 abilityIDs. Format: 3
+-- base32 digits (choice 0/1/2 per tier) + breed + speciesID, e.g. "22201A5" -> tiers
+-- 2/2/2, breed 0, speciesID base32 "1A5". Choice 1 = list[tier], choice 2 = list[tier+3]
+-- (same convention as Deploy.lua). Returns nil if the tag is missing, special
+-- (ZL/ZI/ZR...) or too short.
 local function DecodeTagAbilities(tag)
     if type(tag) ~= "string" or #tag < 5 or tag:sub(1, 1) == "Z" then return nil end
     local speciesID = tonumber(tag:sub(5, -1), 32)
@@ -46,9 +45,8 @@ local function DecodeTagAbilities(tag)
     return out
 end
 
--- Construit abil[slot] pour les 3 slots a partir de t.tags Rematch.
--- Renvoie nil si aucun palier n'a pu etre decode (pas de perte silencieuse :
--- Teams.Load() retombe alors sur son propre defaut).
+-- Builds abil[slot] for the 3 slots from the t.tags of Rematch. Returns nil if no tier
+-- could be decoded (no silent loss: Teams.Load() then falls back to its own default).
 local function DecodeAbilFromTags(tags)
     if type(tags) ~= "table" then return nil end
     local abil
@@ -70,13 +68,12 @@ local function ImportSource(prefix, log)
     db.categories.list = db.categories.list or {}
     db.teams = db.teams or {}
 
-    -- Categories depuis les groupes (ordre GroupOrder si dispo).
-    -- "group:none" INCLUS : cote Rematch ce n'est pas un simple sentinel,
-    -- c'est un vrai groupe (savedGroups.lua le cree toujours avec un nom et
-    -- une liste de teams), que l'utilisateur peut renommer/re-icone comme
-    -- n'importe quel autre. Rematch l'affiche toujours dans son propre
-    -- arbre de groupes -> on fait pareil, sinon les teams qu'il contient
-    -- deviennent invisibles cote MVL (categorie jamais creee).
+    -- Categories from the groups (GroupOrder order if available). "group:none" INCLUDED:
+    -- on the Rematch side it is not a mere sentinel but a real group (savedGroups.lua
+    -- always creates it with a name and a list of teams), which the user can rename /
+    -- change the icon of like any other. Rematch always shows it in its own group tree,
+    -- so we do the same, otherwise its teams become invisible in MVL (category never
+    -- created).
     local haveCat = {}
     for _, c in ipairs(db.categories.list) do haveCat[c.id] = true end
     local addedCats = 0
@@ -94,13 +91,13 @@ local function ImportSource(prefix, log)
     end
     if type(groups) == "table" then for gid in pairs(groups) do AddCat(gid) end end
 
-    -- Teams (dedup par cle). keyToID sert aussi au rattrapage des abil
-    -- manquants sur des teams deja importees (voir plus bas).
+    -- Teams (deduplicated by key). keyToID is also used to fill in missing abilities on
+    -- already imported teams (see below).
     local keyToID = {}
     for id, t in pairs(db.teams) do if t.srcKey then keyToID[t.srcKey] = id end end
     local seen, named, added, backfilled = 0, 0, 0, 0
-    -- Notes des teams deja importees : une seule fois, pour ne pas
-    -- restaurer une note supprimee par le joueur.
+    -- Notes of already imported teams: only once, so that a note deleted by the player
+    -- is not restored.
     local fillNotes = not db.settings.rematchNotes
     for _, t in pairs(teams) do
         seen = seen + 1
@@ -117,13 +114,13 @@ local function ImportSource(prefix, log)
                 local id = "mvl:" .. db._teamCounter
                 local pref = t.preferences
 
-                -- pets[slot] n'est pas toujours un petID reel (voir
-                -- Rematch/savedvars/savedTeams.lua) : "random:N" (aleatoire),
-                -- 0 (montee de niveau) ou "ignored" (slot ignore). On sort ces
-                -- cas de pets vers des tables dediees pour que l'affichage les
-                -- distingue d'un slot vraiment vide au lieu de tenter un
-                -- C_PetJournal.GetPetInfoByPetID() voue a echouer. Le slot
-                -- leveling Rematch (0) est unifie sur le slot aleatoire "XP".
+                -- pets[slot] is not always a real petID (see
+                -- Rematch/savedvars/savedTeams.lua): "random:N" (random), 0 (leveling)
+                -- or "ignored" (ignored slot). These cases are moved out of pets into
+                -- dedicated tables so the display tells them apart from a really empty
+                -- slot instead of trying a C_PetJournal.GetPetInfoByPetID() that is
+                -- bound to fail. The Rematch leveling slot (0) is merged into the random
+                -- "XP" slot.
                 local pets = t.pets and CopyTable(t.pets) or {}
                 local random, special
                 for slot = 1, 3 do
@@ -165,9 +162,9 @@ local function ImportSource(prefix, log)
                 keyToID[key] = id
                 added = added + 1
             elseif not db.teams[existingID].abil then
-                -- Team deja importee avant ce correctif : on rattrape les
-                -- sorts a partir des tags Rematch, sans toucher au reste
-                -- (ne jamais ecraser un choix deja fait par l'utilisateur).
+                -- Team imported before this fix: abilities are recovered from the
+                -- Rematch tags without touching anything else (never overwrite a choice
+                -- already made by the user).
                 local abil = DecodeAbilFromTags(t.tags)
                 if abil then
                     db.teams[existingID].abil = abil
@@ -186,9 +183,9 @@ local function ImportSource(prefix, log)
     return addedCats, added
 end
 
--- Migration : les teams importees AVANT le support des slots aleatoires ont
--- encore "random:N" coince dans pets (et pas de champ random). On les corrige
--- une fois pour toutes. Idempotent (rien a faire s'il n'y a plus de "random:").
+-- Migration: teams imported BEFORE random slots were supported still have "random:N"
+-- stuck in pets (and no random field). They are fixed once and for all. Idempotent
+-- (nothing to do when there is no "random:" left).
 local function MigrateRandomSlots(db)
     for _, t in pairs(db.teams or {}) do
         if type(t.pets) == "table" then
@@ -207,10 +204,10 @@ local function MigrateRandomSlots(db)
     end
 end
 
--- Migration : meme principe que ci-dessus pour les teams importees AVANT le
--- support des slots leveling/ignored (0 ou "ignored" coince dans pets). Le
--- leveling Rematch (0) est unifie sur le slot aleatoire "XP" ; seul "ignored"
--- reste special. Ne necessite pas la source Rematch. Idempotent.
+-- Migration: same principle as above for teams imported BEFORE leveling/ignored slots
+-- were supported (0 or "ignored" stuck in pets). Rematch leveling (0) is merged into the
+-- random "XP" slot; only "ignored" stays special. Does not need the Rematch source.
+-- Idempotent.
 local function MigrateSpecialSlots(db)
     for _, t in pairs(db.teams or {}) do
         if type(t.pets) == "table" then
@@ -230,7 +227,7 @@ local function MigrateSpecialSlots(db)
     end
 end
 
--- Nombre d'equipes Rematch distinctes (meme cle que l'import).
+-- Number of distinct Rematch teams (same key as the import).
 function Import.Count()
     local seen, n = {}, 0
     for _, prefix in ipairs(SOURCES) do
@@ -251,11 +248,11 @@ function Import.SetChoice(choice)
     MVL.GetDB().settings.rematchImport = choice
 end
 
--- "yes" / "no" / nil (pas encore demande).
+-- "yes" / "no" / nil (not asked yet).
 function Import.Choice()
     local db = MVL.GetDB()
     if not db.settings.rematchImport then
-        -- Import deja fait avant la popup : accord implicite.
+        -- Import already done before the popup: implicit consent.
         for _, t in pairs(db.teams or {}) do
             if t.source == "Rematch" then Import.SetChoice("yes"); break end
         end
@@ -275,15 +272,15 @@ function Import.Run(verbose)
     MigrateRandomSlots(db)
     MigrateSpecialSlots(db)
 
-    -- Si une source est chargee, on reconstruit la liste des categories a
-    -- neuf (fini les defauts parasites melanges aux vraies). Sans source, on
-    -- garde ce qui est deja importe (ne rien effacer).
+    -- If a source is loaded, the category list is rebuilt from scratch (no more stray
+    -- defaults mixed with the real ones). Without a source, keep what is already
+    -- imported (erase nothing).
     local anySource = false
     for _, p in ipairs(SOURCES) do
         if type(_G[p .. "5SavedTeams"]) == "table" then anySource = true end
     end
     if anySource then
-        -- On garde les categories creees par l'utilisateur (id "mvl:cat:...").
+        -- Keep the categories created by the user (id "mvl:cat:...").
         local kept = {}
         for _, c in ipairs(db.categories.list or {}) do
             if type(c.id) == "string" and c.id:find("^mvl:cat:") then kept[#kept + 1] = c end
@@ -298,8 +295,8 @@ function Import.Run(verbose)
         totalC, totalT = totalC + c, totalT + t
     end
 
-    -- File de montee XP : <prefix>5Settings.LevelingQueue = liste de
-    -- { petID, petTag, added, preferred }. On ne garde que les petID.
+    -- XP leveling queue: <prefix>5Settings.LevelingQueue = list of { petID, petTag,
+    -- added, preferred }. Only the petIDs are kept.
     local qids = {}
     for _, prefix in ipairs(SOURCES) do
         local sett = _G[prefix .. "5Settings"]
@@ -313,17 +310,17 @@ function Import.Run(verbose)
     end
     local totalQ = MVL.QueueImport(qids)
 
-    -- Toujours vide (jamais de source, jamais importe) : categories par defaut.
+    -- Still empty (never had a source, never imported): default categories.
     if not db.categories.list or #db.categories.list == 0 then
         db.categories.list = MVL.GetDefaultCategories()
     end
 
-    -- "group:favorites" est garantie par MVL des le DB_READY (Categories.lua,
-    -- seed par defaut) : plus besoin de la reinserer ici a la main.
+    -- "group:favorites" is guaranteed by MVL from DB_READY on (Categories.lua, default
+    -- seed): no need to insert it by hand here anymore.
 
-    -- Filet de securite : garantit que les categories referencees par les teams
-    -- importees (dont "group:none") existent bien dans la liste, sinon elles
-    -- resteraient invisibles cote panneau Teams.
+    -- Safety net: makes sure the categories referenced by imported teams (including
+    -- "group:none") exist in the list, otherwise they would stay invisible in the Teams
+    -- panel.
     MVL.EnsureCategoriesIntegrity()
 
     ns.Fire("CATS_CHANGED")
@@ -354,17 +351,17 @@ function Import.Diagnose()
         Count(db.teams), Count(db.categories and db.categories.list)))
 end
 
--- Declencheurs exposes (slash /mvl import, etc.).
+-- Exposed triggers (slash /mvl import, etc.).
 ns.API.ImportRematch = Import.Run
 ns.API.Diagnose      = Import.Diagnose
 
--- ---- Import AUTOMATIQUE ----
+---- AUTOMATIC import ----
 local ran = false
 local function AutoRun()
     if ran or Import.Choice() ~= "yes" then return end
     local any = false
     for _, p in ipairs(SOURCES) do if type(_G[p .. "5SavedTeams"]) == "table" then any = true end end
-    if not any then return end   -- aucune source active : on retentera plus tard
+    if not any then return end   -- no active source: we will retry later
     ran = true
     Import.Run(false)
 end
@@ -372,9 +369,9 @@ end
 ns.RegisterWowEvent("PLAYER_LOGIN", function() C_Timer.After(1, AutoRun) end)
 ns.On("MVL_FRAME_READY", AutoRun)
 
--- Corrige les teams deja importees meme si aucune source n'est chargee cette
--- session (slots "random:N", 0 ou "ignored" restes coinces dans pets).
--- PLAYER_LOGIN : DB_READY est deja passe quand le Converter se charge.
+-- Fixes already imported teams even if no source is loaded this session ("random:N", 0
+-- or "ignored" slots stuck in pets). PLAYER_LOGIN: DB_READY has already fired when the
+-- Converter loads.
 ns.RegisterWowEvent("PLAYER_LOGIN", function()
     local db = MVL.GetDB()
     if db and db.teams then

@@ -1,8 +1,8 @@
 local addonName, ns = ...
 
 -- ====================================================
--- BOTTOMBAR — barre du bas : Invoquer / Discord / Enregistrer / Remplacer /
--- Trouver un combat, en une rangee pleine largeur (maquette).
+-- BOTTOMBAR: bottom bar: Summon / Discord / Save / Replace / Find a battle, in one
+-- full-width row (mockup).
 -- ====================================================
 
 ns.RegisterModule("BottomBar", {})
@@ -12,7 +12,7 @@ local built
 local COL = ns.Style.COL
 local H = 22
 
--- Bouton plat : fond sombre, contour dore discret, texte creme.
+-- Flat button: dark background, subtle gold border, cream text.
 local function MakeButton(parent, label)
     return ns.Style.Button(parent, label, 100, H, {
         bg = COL.bg, border = COL.edge, text = { 0.93, 0.90, 0.80 }, font = "GameFontNormal",
@@ -39,9 +39,9 @@ local function Build()
         end
         local summoned = C_PetJournal.GetSummonedPetGUID and C_PetJournal.GetSummonedPetGUID()
         if summoned then
-            C_PetJournal.SummonPetByGUID(summoned)          -- renvoie la mascotte active
+            C_PetJournal.SummonPetByGUID(summoned)          -- dismisses the active pet
         elseif ns.selectedPetID then
-            C_PetJournal.SummonPetByGUID(ns.selectedPetID)  -- invoque la selectionnee
+            C_PetJournal.SummonPetByGUID(ns.selectedPetID)  -- summons the selected one
         end
         C_Timer.After(0.1, UpdateSummon)
     end)
@@ -70,7 +70,7 @@ local function Build()
         if C_PetBattles and C_PetBattles.StartPVPMatchmaking then C_PetBattles.StartPVPMatchmaking() end
     end)
 
-    -- Les 5 boutons se partagent la largeur a parts egales.
+    -- The 5 buttons share the width equally.
     local group = { invoke, discord, save, replace, find }
     local GAP = 6
     local function Layout()

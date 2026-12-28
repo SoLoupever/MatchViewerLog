@@ -55,6 +55,7 @@ ns._locales.frFR = {
     OPT_XP_RANDOM         = "Aleatoire a chaque combat",
     OPT_XP_LOWEST         = "Plus bas niveau d'abord",
     OPT_BASENAME          = "Afficher les noms de base (ignorer les renommages)",
+    OPT_SHOW_AUTHOR       = "Afficher le pseudo du créateur",
     OPT_THEME_LABEL       = "Theme de l'interface :",
     THEME_MVL             = "MatchViewerLog",
     THEME_BLIZZARD        = "Blizzard",

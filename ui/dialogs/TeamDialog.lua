@@ -1,11 +1,10 @@
 local addonName, ns = ...
 
 -- ====================================================
--- TEAMDIALOG — fenetre nom + categorie d'une equipe. Deux usages :
--- OpenSave (enregistrer la compo courante : nom + categorie) et
--- OpenEdit (renommer / deplacer une equipe deja enregistree). Expose
--- aussi MakeCategoryPicker, un selecteur de categorie reutilise a
--- l'import (TeamShare). Aucune string en dur : tout via ns.L.
+-- TEAMDIALOG: name + category window of a team. Two uses: OpenSave (save the current
+-- setup: name + category) and OpenEdit (rename / move an already saved team). Also
+-- exposes MakeCategoryPicker, a category picker reused on import (TeamShare). No
+-- hardcoded string: everything through ns.L.
 -- ====================================================
 
 local TD = ns.RegisterModule("TeamDialog", {})
@@ -13,7 +12,7 @@ ns.TeamDialog = TD
 
 local NONE = "group:none"
 
--- Libelle colore d'une categorie (ou "aucune" si nil/absente/none).
+-- Colored label of a category (or "none" if nil/missing/none).
 local function CatLabel(id)
     if not id or id == NONE then return ns.L("TEAMDLG_NO_CATEGORY") end
     local c = ns.Cats and ns.Cats.GetByID(id)
@@ -21,9 +20,9 @@ local function CatLabel(id)
     return "|cff" .. (c.color or "ffd200") .. ns.Cats.DisplayName(c) .. "|r"
 end
 
--- Selecteur de categorie reutilisable. Le menu liste "aucune" + les
--- categories reelles ; Favoris est ecartee (virtuelle : flag t.favorite,
--- pas un champ category). Le parent fixe la largeur via SetPoint.
+-- Reusable category picker. The menu lists "none" + the real categories; Favorites is
+-- left out (virtual: flag t.favorite, not a category field). The parent sets the width
+-- through SetPoint.
 function TD.MakeCategoryPicker(parent)
     local btn = ns.Style.Picker(parent)
     btn.selected = NONE
@@ -41,7 +40,7 @@ function TD.MakeCategoryPicker(parent)
             root:SetTag("MVL_CATPICKER")
             root:CreateButton(ns.L("TEAMDLG_NO_CATEGORY"), function() self:SetCategory(NONE) end)
             for _, c in ipairs(ns.Cats and ns.Cats.List() or {}) do
-                -- group:none deja couvert par l'entree "Aucune categorie" ci-dessus.
+                -- group:none is already covered by the "Uncategorized" entry above.
                 if c.id ~= "group:favorites" and c.id ~= NONE then
                     root:CreateButton("|cff" .. (c.color or "ffd200") .. ns.Cats.DisplayName(c) .. "|r", function()
                         self:SetCategory(c.id)
@@ -110,12 +109,10 @@ local function Build()
     return dlg
 end
 
--- Enregistre la composition courante (nom + categorie). "Enregistrer" cree
--- TOUJOURS une nouvelle team (Teams.Save, jamais une mise a jour) : la
--- categorie par defaut est "aucune", jamais celle de la derniere team
--- chargee/sauvee (Teams.current.category), sinon une team heritait en
--- silence de la derniere categorie utilisee des qu'on validait par Entree
--- sans rouvrir le picker.
+-- Saves the current setup (name + category). "Save" ALWAYS creates a new team
+-- (Teams.Save, never an update): the default category is "none", never the one of the
+-- last team loaded/saved (Teams.current.category), otherwise a team silently inherited
+-- the last category used when confirming with Enter without reopening the picker.
 function TD.OpenSave()
     Build()
     dlg.editID = nil
@@ -126,7 +123,7 @@ function TD.OpenSave()
     dlg:Show(); dlg:Raise(); dlg.edit:SetFocus()
 end
 
--- Renomme / deplace une equipe enregistree (clic droit sur une team).
+-- Renames / moves a saved team (right-click on a team).
 function TD.OpenEdit(id)
     Build()
     local t = id and ns.DB and ns.DB.teams[id]

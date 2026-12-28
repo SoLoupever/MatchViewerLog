@@ -1,22 +1,20 @@
 local addonName, ns = ...
 
 -- ====================================================
--- REMATCHSTRING — importe une chaine d'equipe REMATCH collee (fournie par
--- xufu.gg / wow-petguide), au lieu de lire les SavedVariables. On decode
--- la chaine avec le format exact de Rematch (process/teamStrings.lua +
--- process/petTags.lua) et on la convertit en payload MVL (meme forme que
--- TeamShare.Decode). Le script tdBattlePetScript, embarque dans les notes
--- entre les marqueurs BEGIN/END, ressort en scriptBlob "code:" (relu par
--- le hook d'import de MatchScriptViewerLog). Rien d'invente : tout vient
--- du code source Rematch/TD fourni.
--- S'enregistre comme convertisseur de chaine aupres de MVL.
+-- REMATCHSTRING: imports a pasted REMATCH team string (provided by xufu.gg /
+-- wow-petguide) instead of reading SavedVariables. The string is decoded with Rematch's
+-- exact format (process/teamStrings.lua + process/petTags.lua) and converted into an MVL
+-- payload (same shape as TeamShare.Decode). The tdBattlePetScript script, embedded in
+-- the notes between the BEGIN/END markers, comes out as a "code:" scriptBlob (read back
+-- by MatchScriptViewerLog's import hook). Nothing invented: everything comes from the
+-- Rematch/TD source code. Registers as a string converter with MVL.
 -- ====================================================
 
 local MVL = ns.MVL
 local Xufu = ns.RegisterModule("ImportXufu", {})
 
--- Sorts d'un tag Rematch : positions 1-3 = offsets base32 (0 ignore,
--- 1 = list[t], 2 = list[t+3]). Meme convention que source/Import.lua.
+-- Abilities of a Rematch tag: positions 1-3 = base32 offsets (0 ignored, 1 = list[t], 2
+-- = list[t+3]). Same convention as source/Import.lua.
 local function DecodeAbil(tag, species)
     local out = { 0, 0, 0 }
     if not species then return out end
@@ -30,10 +28,10 @@ local function DecodeAbil(tag, species)
     return out
 end
 
--- Traduit un petTag en entree de payload. Retourne kind + donnee :
--- "pet" {species,breed,abil} | "random" N | "special" "leveling"/"ignored" | "skip".
--- Tags speciaux Rematch (process/petTags.lua) : ZL leveling, ZI ignored,
--- ZR<n> random (n = type 0..10), ZN/ZU sans equivalent exploitable.
+-- Turns a petTag into a payload entry. Returns kind + data: "pet" {species,breed,abil} |
+-- "random" N | "special" "leveling"/"ignored" | "skip". Rematch special tags
+-- (process/petTags.lua): ZL leveling, ZI ignored, ZR<n> random (n = type 0..10), ZN/ZU
+-- without a usable equivalent.
 local function DecodeTag(tag)
     if type(tag) ~= "string" or tag == "" then return "skip" end
     if tag == "ZL" then return "special", "leveling" end
@@ -48,16 +46,16 @@ local function DecodeTag(tag)
     return "pet", { species = species, breed = MVL.GetBreedName(breedID) or "0", abil = DecodeAbil(tag, species) }
 end
 
--- Parse une chaine d'equipe Rematch (une seule equipe).
--- Format : Nom:npc,npc:tag1:tag2:tag3:[P:...:][N:notes]  (les notes ont
--- leurs sauts de ligne echappes en "\n" -> on les restaure).
--- Retourne un payload TeamShare, ou nil si la chaine n'est pas reconnue.
+-- Parses a Rematch team string (a single team). Format:
+-- Name:npc,npc:tag1:tag2:tag3:[P:...:][N:notes]  (line breaks in the notes are escaped
+-- as "\n" -> they are restored). Returns a TeamShare payload, or nil if the string is
+-- not recognized.
 function Xufu.Parse(text)
     if type(text) ~= "string" then return nil end
     text = text:gsub("\r", ""):gsub("^%s+", "")
 
-    -- Base obligatoire + extras (Lua "." matche aussi "\n" : les extras
-    -- multi-lignes sont bien captures).
+    -- Mandatory base + extras (Lua "." also matches "\n": multiline extras are
+    -- captured).
     local teamStr, extras = text:match("^([^\n]-:[%w,]*:%w*:%w*:%w*:)(.*)$")
     if not teamStr then return nil end
     local name, npcIDs, t1, t2, t3 = teamStr:match("^([^\n]-):([%w,]*):(%w*):(%w*):(%w*):$")
@@ -76,7 +74,7 @@ function Xufu.Parse(text)
         elseif kind == "special" then payload.special[i] = data end
     end
 
-    -- Cibles (npcID base32, separes par des virgules).
+    -- Targets (base32 npcIDs, comma separated).
     if npcIDs ~= "" then
         local targets = {}
         for id in npcIDs:gmatch("[^,]+") do
@@ -86,7 +84,8 @@ function Xufu.Parse(text)
         if #targets > 0 then payload.targets = targets end
     end
 
-    -- Extras : notes (N:...) et script embarque. Les preferences (P:...) ne sont pas transportees par le format MVL.
+    -- Extras: notes (N:...) and embedded script. Preferences (P:...) are not carried by
+    -- the MVL format.
     if extras and extras ~= "" then
         local notes = extras:match("N:(.+)$")
         if notes then
@@ -99,25 +98,24 @@ function Xufu.Parse(text)
     return payload
 end
 
--- Detecte une ligne "entete d'equipe" xufu/Rematch (Nom:npcs:tag1:tag2:tag3:).
--- Sert uniquement a decouper un lot de plusieurs codes colles a la suite
--- (import d'une categorie entiere) ; la validation reelle reste Xufu.Parse,
--- qui rejette silencieusement tout faux positif de decoupage.
+-- Detects a xufu/Rematch "team header" line (Name:npcs:tag1:tag2:tag3:). Only used to
+-- split a batch of several codes pasted one after another (whole category import); the
+-- real validation is still Xufu.Parse, which silently rejects any false positive of the
+-- split.
 local function IsHeaderLine(line)
     return line:match("^[^\n]-:[%w,]*:%w*:%w*:%w*:") ~= nil
 end
 
--- Decoupe un texte contenant PLUSIEURS codes xufu colles a la suite (ex :
--- une page de strategies copiee telle quelle) en autant de payloads. Chaque
--- bloc va d'une ligne d'entete a la suivante (ou la fin du texte) ; chaque
--- bloc est decode par Xufu.Parse (aucune logique de decodage dupliquee).
+-- Splits a text containing SEVERAL xufu codes pasted one after another (e.g. a strategy
+-- page copied as is) into as many payloads. Each block runs from a header line to the
+-- next one (or the end of the text); each block is decoded by Xufu.Parse (no duplicated
+-- decoding logic).
 function Xufu.ParseMulti(text)
     if type(text) ~= "string" then return nil end
-    -- Normalise les retours a la ligne : reels (\r\n) ET litteraux ("\n" a
-    -- deux caracteres, tels qu'exportes par Xufu quand plusieurs teams sont
-    -- copiees a la suite) vers de vrais retours a la ligne. Xufu.Parse
-    -- desechappe deja "\n" dans les notes : sur du texte deja normalise ici,
-    -- ce desechappement devient un no-op sans effet, rien de casse.
+    -- Normalizes line breaks: real ones (\r\n) AND literal ones (the two characters
+    -- "\n", as Xufu exports them when several teams are copied one after another) into
+    -- real line breaks. Xufu.Parse already unescapes "\n" in the notes: on text already
+    -- normalized here that unescaping is a no-op, nothing breaks.
     text = text:gsub("\r\n", "\n"):gsub("\r", "\n"):gsub("\\n", "\n")
     local starts = {}
     local pos = 1
@@ -135,6 +133,6 @@ function Xufu.ParseMulti(text)
     return #payloads > 0 and payloads or nil
 end
 
--- Enregistrement aupres de MVL (detection automatique a l'import).
+-- Registers with MVL (automatic detection on import).
 MVL.RegisterStringImporter(Xufu.Parse)
 MVL.RegisterCategoryStringImporter(Xufu.ParseMulti)

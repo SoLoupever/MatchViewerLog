@@ -1,11 +1,10 @@
 local addonName, ns = ...
 
 -- ====================================================
--- MAINFRAME — fenetre MatchViewerLog (code maison + textures
--- Blizzard). Sans portrait. Cree la fenetre, ses 3 colonnes et
--- expose ns.Frame + ns.EnsureFrame, puis diffuse MVL_FRAME_READY.
--- Le mode "prise en charge du journal" est gere par
--- hook/JournalTakeover.lua ; ce fichier ne fait que la fenetre.
+-- MAINFRAME: MatchViewerLog window (custom code + Blizzard textures). No portrait.
+-- Creates the window and its 3 columns, exposes ns.Frame + ns.EnsureFrame, then fires
+-- MVL_FRAME_READY. The "journal takeover" mode is handled by hook/JournalTakeover.lua;
+-- this file only makes the window.
 -- ====================================================
 
 ns.RegisterModule("MainFrame", {})
@@ -18,7 +17,7 @@ local frame
 ns.Frame = ns.Frame or {}
 
 local function Darken(inset)
-    if not inset or ns.Style.IsBlizzard() then return end   -- Blizzard : fond natif de l'inset
+    if not inset or ns.Style.IsBlizzard() then return end   -- Blizzard: native inset background
     local t = inset:CreateTexture(nil, "BACKGROUND", nil, 6)
     t:SetAllPoints(inset)
     t:SetColorTexture(0.04, 0.04, 0.05, 0.94)
@@ -27,13 +26,13 @@ end
 local function Build()
     if frame then return frame end
 
-    -- Si un compagnon a injecte des modes dans le panneau droit (ex:
-    -- MatchScriptViewerLog), on elargit pour laisser respirer ses boutons.
+    -- If a companion injected modes into the right panel (e.g. MatchScriptViewerLog),
+    -- widen it to give its buttons some room.
     local extraModes = ns.rightPanelExtraModes and #ns.rightPanelExtraModes or 0
     local width = WIDTH + (extraModes > 0 and 170 or 0)
 
     frame = CreateFrame("Frame", "MatchViewerLogFrame", UIParent, "ButtonFrameTemplate")
-    frame.__journalMode = true   -- toujours une surcouche du Codex (pas de mode autonome)
+    frame.__journalMode = true   -- always an overlay of the Codex (no standalone mode)
     frame:SetSize(width, HEIGHT)
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("HIGH")
@@ -42,16 +41,16 @@ local function Build()
     frame:SetMovable(true)
     frame:SetClampedToScreen(true)
 
-    -- Zone de drag = uniquement la barre du haut (pas toute la fenetre).
-    -- Inset a droite pour laisser le CloseButton du template cliquable.
+    -- Drag area = only the top bar (not the whole window). Inset on the right to keep
+    -- the template's CloseButton clickable.
     local dragBar = CreateFrame("Frame", nil, frame)
     dragBar:SetPoint("TOPLEFT", frame, "TOPLEFT", 4, -4)
     dragBar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -30, -4)
     dragBar:SetHeight(18)
     dragBar:EnableMouse(true)
     dragBar:RegisterForDrag("LeftButton")
-    -- Deplacement : en mode journal la fenetre est ancree a CollectionsJournal,
-    -- on bouge donc le Codex (MVL suit). Hors journal, on bouge la fenetre.
+    -- Moving: in journal mode the window is anchored to CollectionsJournal, so we move
+    -- the Codex (MVL follows). Outside the journal, we move the window.
     dragBar:SetScript("OnDragStart", function()
         if frame.__journalMode then
             if CollectionsJournal then
@@ -70,20 +69,25 @@ local function Build()
             frame:StopMovingOrSizing()
         end
     end)
-    -- Pas dans UISpecialFrames : la fenetre est une SURCOUCHE du Codex (elle ne
-    -- masque pas PetJournal). Echap ferme le Codex nativement, et notre fenetre
-    -- suit via JournalTakeover (Update sur la visibilite de PetJournal).
+    -- Not in UISpecialFrames: the window is an OVERLAY of the Codex (it does not hide
+    -- PetJournal). Escape closes the Codex natively, and our window follows through
+    -- JournalTakeover (Update on PetJournal visibility).
 
-    -- Sans portrait, sans l'inset interne du template (on a les notres).
+    -- No portrait, no internal inset from the template (we have our own).
     if ButtonFrameTemplate_HidePortrait then ButtonFrameTemplate_HidePortrait(frame) end
     if frame.Inset then frame.Inset:Hide() end
     if frame.SetTitle then
         local name = ns.L("ADDON_NAME")
         if not ns.Style.IsBlizzard() then name = "|cff4da6ff" .. name .. "|r" end
-        frame:SetTitle(name .. " |cffff40a0" .. ns.L("BY_AUTHOR") .. "|r")
+        local function UpdateTitle()
+            local author = ns.Options.Get("showAuthor") and (" |cffff40a0" .. ns.L("BY_AUTHOR") .. "|r") or ""
+            frame:SetTitle(name .. author)
+        end
+        ns.On("MVL_OPTIONS_CHANGED", UpdateTitle)
+        UpdateTitle()
     end
 
-    -- Fermer : en mode journal on ferme la fenetre des collections.
+    -- Close: in journal mode, close the collections window.
     if frame.CloseButton then
         frame.CloseButton:SetScript("OnClick", function()
             if frame.__journalMode and CollectionsJournal then
@@ -94,7 +98,7 @@ local function Build()
         end)
     end
 
-    -- Fond sombre general.
+    -- General dark background.
     if not ns.Style.IsBlizzard() then
         local bg = frame:CreateTexture(nil, "BACKGROUND")
         bg:SetPoint("TOPLEFT", 6, -22)
@@ -110,7 +114,7 @@ local function Build()
     totalFS:SetPoint("CENTER")
     frame.totalFS = totalFS
 
-    -- "Uniques 900" : especes distinctes possedees, a droite du total.
+    -- "Uniques 900": distinct species owned, right of the total.
     local uniqueBox = CreateFrame("Frame", nil, frame, "InsetFrameTemplate3")
     uniqueBox:SetSize(150, 20)
     uniqueBox:SetPoint("LEFT", totalBox, "RIGHT", 6, 0)
@@ -119,9 +123,8 @@ local function Build()
     frame.uniqueFS = uniqueFS
     frame.uniqueBox = uniqueBox
 
-    -- 3 colonnes.
-    -- Largeurs rééquilibrées : gauche et centre plus fins pour laisser
-    -- respirer la colonne de droite (teams), qui prend tout le reste.
+    -- 3 columns. Rebalanced widths: left and center narrower to give room to the right
+    -- column (teams), which takes all the rest.
     local left = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
     left:SetPoint("TOPLEFT", 10, -52)
     left:SetPoint("BOTTOMLEFT", 10, 34)
@@ -139,20 +142,20 @@ local function Build()
 
     Darken(left); Darken(center); Darken(right)
     ns.Style.FillColumn(left); ns.Style.FillColumn(right)
-    -- Blizzard : le centre prend la couleur des cartes (pas de separation visible).
+    -- Blizzard: the center takes the card color (no visible separation).
     if ns.Style.IsBlizzard() then
         local t = center:CreateTexture(nil, "BACKGROUND", nil, 6)
         t:SetAllPoints(center)
         t:SetColorTexture(unpack(ns.Style.COL.slot))
     end
 
-    -- Hauts faits : au milieu de la rangee du haut (rempli par AchievementButton).
+    -- Achievements: in the middle of the top row (filled by AchievementButton).
     local achievBox = CreateFrame("Frame", nil, frame, "InsetFrameTemplate3")
     achievBox:SetSize(64, 20)
     achievBox:SetPoint("TOP", frame, "TOP", 0, -26)
     frame.achievBox = achievBox
 
-    -- Zone des boutons utilitaires : au-dessus du panneau droit.
+    -- Utility buttons area: above the right panel.
     local util = CreateFrame("Frame", nil, frame)
     util:SetHeight(26)
     util:SetPoint("BOTTOMLEFT", right, "TOPLEFT", 0, 2)
@@ -167,19 +170,19 @@ local function Build()
     frame:HookScript("OnShow", function() ns.Fire("MVL_FRAME_SHOW") end)
     frame:HookScript("OnHide", function() ns.Fire("MVL_FRAME_HIDE") end)
     ns.Fire("MVL_FRAME_READY")
-    frame:Hide()  -- masquee tant qu'on ne l'ouvre pas
+    frame:Hide()  -- hidden until opened
     return frame
 end
 
--- Construit (si besoin) et renvoie la fenetre.
+-- Builds (if needed) and returns the window.
 function ns.EnsureFrame()
     return Build()
 end
 
 local function UpdateTotal()
     if not frame or not frame.totalFS then return end
-    -- Un seul passage sur le journal : total possede (doublons compris) +
-    -- especes distinctes possedees (aucune API dediee cote Blizzard).
+    -- A single pass over the journal: total owned (duplicates included) + distinct
+    -- species owned (no dedicated Blizzard API).
     local numPets, numOwned = C_PetJournal.GetNumPets()
     frame.totalFS:SetText(ns.L("TOTAL_PETS") .. " |cffffffff" .. (numOwned or 0) .. "|r")
     if frame.uniqueFS then

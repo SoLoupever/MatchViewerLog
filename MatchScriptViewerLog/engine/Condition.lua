@@ -1,6 +1,6 @@
 local addonName, ns = ...
 
--- ENGINE/CONDITION — registre + parseur de conditions (portage fidele).
+-- ENGINE/CONDITION: condition registry and parser (faithful port).
 
 ns.Engine = ns.Engine or {}
 local E    = ns.Engine

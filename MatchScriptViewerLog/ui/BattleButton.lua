@@ -1,11 +1,10 @@
 local addonName, ns = ...
 
 -- ====================================================
--- BATTLEBUTTON — bouton greffe dans l'interface de combat de
--- mascottes. Une pression = une etape (via Runner.ExecuteNext,
--- appele sur le clic materiel). La touche (defaut "A") est posee
--- en OVERRIDE uniquement pendant le combat, quand un script est
--- arme : hors combat, la touche garde son role normal (deplacement).
+-- BATTLEBUTTON: button added to the pet battle interface. One press = one step (through
+-- Runner.ExecuteNext, called on the hardware click). The key (default "A") is bound as
+-- an OVERRIDE only during a battle with an armed script: out of battle the key keeps its
+-- normal role (movement).
 -- ====================================================
 
 ns.RegisterModule("BattleButton", {})
@@ -16,9 +15,9 @@ local BTN_NAME = "MatchScriptViewerLogBattleButton"
 local btn, icon, label, keyFS, stepFS
 local battleActive = false
 
--- ClearOverrideBindings / SetOverrideBindingClick sont proteges : bloques sous
--- verrou de combat. On (re)pose la touche hors verrou ; sinon on marque un
--- rappel traite a la sortie de combat (PLAYER_REGEN_ENABLED).
+-- ClearOverrideBindings / SetOverrideBindingClick are protected: blocked under combat
+-- lockdown. The key is (re)bound out of lockdown; otherwise a reminder is flagged and
+-- handled when combat ends (PLAYER_REGEN_ENABLED).
 local overridePending = false
 local function ApplyOverride()
     if not btn then return end
@@ -48,7 +47,7 @@ local function Refresh()
         if info.i and info.n then
             stepFS:SetText((info.repeated and "» " or "") .. info.i .. "/" .. info.n)
         else
-            stepFS:SetText("")   -- script "code" : pas de compteur d'etape
+            stepFS:SetText("")   -- "code" script: no step counter
         end
     else
         btn:Disable()
@@ -60,8 +59,8 @@ local function Refresh()
     ApplyOverride()
 end
 
--- Le bouton "Passer" (Skip) de Blizzard est sous TurnTimer, pas directement
--- sous BottomFrame (repli sur les deux noms au cas ou).
+-- Blizzard's "Pass" button is under TurnTimer, not directly under BottomFrame (both
+-- names are tried just in case).
 local function SkipBtn()
     local bf = PetBattleFrame and PetBattleFrame.BottomFrame
     if not bf then return nil end
@@ -72,7 +71,7 @@ local function Anchor()
     btn:ClearAllPoints()
     local skip = SkipBtn()
     if skip then
-        -- A droite du bouton "Passer", meme hauteur que lui.
+        -- To the right of the "Pass" button, same height.
         local h = skip:GetHeight()
         if h and h > 0 then btn:SetHeight(h) end
         btn:SetPoint("LEFT", skip, "RIGHT", 6, 0)
@@ -88,15 +87,14 @@ end
 
 local function Build()
     if btn then return end
-    -- Nom global requis par SetOverrideBindingClick.
+    -- Global name required by SetOverrideBindingClick.
     btn = ns.MVL.Button(UIParent, "", 150, 22, {
         name = BTN_NAME, bg = { 0.08, 0.06, 0.12, 0.95 }, border = { 0.63, 0.38, 1, 1 },
     })
     btn:SetFrameStrata("FULLSCREEN_DIALOG")
     btn:SetToplevel(true)
 
-    -- Disposition sur une seule rangee (tient dans la hauteur de "Passer") :
-    -- icone | libelle | etape (i/n) | touche.
+    -- Single row layout (fits in the height of "Pass"): icon | label | step (i/n) | key.
     icon = btn:CreateTexture(nil, "ARTWORK")
     icon:SetSize(16, 16)
     icon:SetPoint("LEFT", 4, 0)
@@ -115,7 +113,7 @@ local function Build()
 
     btn:RegisterForClicks("LeftButtonUp")
     btn:SetScript("OnClick", function()
-        ns.Runner.ExecuteNext()   -- appel materiel : action protegee autorisee
+        ns.Runner.ExecuteNext()   -- hardware call: protected action allowed
     end)
 
     btn:SetScript("OnEnter", function(self)
@@ -144,10 +142,10 @@ end)
 ns.RegisterWowEvent("PET_BATTLE_CLOSE", function()
     battleActive = false
     if btn then btn:Hide() end
-    ApplyOverride()   -- retire la touche (differe si encore en verrou)
+    ApplyOverride()   -- removes the key (deferred if still locked down)
 end)
 
--- Sortie de verrou : traite la pose/retrait de touche mise en attente.
+-- Lockdown over: apply the pending key binding/unbinding.
 ns.RegisterWowEvent("PLAYER_REGEN_ENABLED", function()
     if overridePending then ApplyOverride() end
 end)

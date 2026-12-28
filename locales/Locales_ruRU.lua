@@ -55,6 +55,7 @@ ns._locales.ruRU = {
     OPT_XP_RANDOM         = "Случайный в каждой битве",
     OPT_XP_LOWEST         = "Сначала низкий уровень",
     OPT_BASENAME          = "Показывать базовые имена (без переименований)",
+    OPT_SHOW_AUTHOR       = "Показывать имя автора",
     OPT_THEME_LABEL       = "Тема интерфейса:",
     THEME_MVL             = "MatchViewerLog",
     THEME_BLIZZARD        = "Blizzard",

@@ -1,10 +1,10 @@
 local addonName, ns = ...
 
 -- ====================================================
--- ENGINE/BATTLECACHE — suivi round + "pet joue", comme les modules
--- Round/Played de tdBattlePetScript. Maintenu par les events de combat
--- (via la facade d'events de MVL, reutilisee). Pas de persistance
--- inter-/reload (edge case mineur : /reload en plein combat = round remis a 0).
+-- ENGINE/BATTLECACHE: tracks the round and "pet played", like tdBattlePetScript's
+-- Round/Played modules. Kept up to date by battle events (through MVL's event facade,
+-- reused). No persistence across /reload (minor edge case: /reload mid-battle resets the
+-- round to 0).
 -- ====================================================
 
 ns.Engine = ns.Engine or {}
@@ -35,7 +35,7 @@ ns.RegisterWowEvent("PET_BATTLE_OPENING_START", function()
 end)
 
 ns.RegisterWowEvent("PET_BATTLE_PET_ROUND_RESULTS", function(round)
-    -- l'event se declenche parfois deux fois (cf. issue upstream #1).
+    -- the event sometimes fires twice (see upstream issue #1).
     if round == rounds[0] - 1 then return end
     rounds[0]     = round + 1
     rounds[ALLY]  = rounds[ALLY] + 1

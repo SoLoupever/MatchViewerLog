@@ -1,9 +1,8 @@
 local addonName, ns = ...
 
 -- ====================================================
--- DELETECATEGORYDIALOG — confirmation de suppression d'une categorie,
--- avec case optionnelle pour supprimer aussi ses equipes. Decochee par
--- defaut, reinitialisee a chaque ouverture.
+-- DELETECATEGORYDIALOG: confirmation before deleting a category, with an optional
+-- checkbox to delete its teams too. Unchecked by default, reset on every opening.
 -- ====================================================
 
 local Dlg = ns.RegisterModule("DeleteCategoryDialog", {})

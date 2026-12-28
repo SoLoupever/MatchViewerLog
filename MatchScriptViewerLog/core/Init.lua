@@ -1,29 +1,28 @@
 local addonName, ns = ...
 
 -- ====================================================
--- INIT (MatchScriptViewerLog) — compagnon de MatchViewerLog.
--- On ne recree pas de bus ni de facade d'events : on REUTILISE
--- ceux de MVL via son API publique (_G.MatchViewerLog), pose en
--- dependance dure dans le .toc. La base sauvegardee du compagnon
--- lui est propre (isolation des donnees), initialisee a ADDON_LOADED.
+-- INIT (MatchScriptViewerLog): companion of MatchViewerLog. No new bus or event facade:
+-- we REUSE MVL's through its public API (_G.MatchViewerLog), declared as a hard
+-- dependency in the .toc. The companion has its own saved database (data isolation),
+-- initialized on ADDON_LOADED.
 -- ====================================================
 
 ns.name = addonName
 
 local M = _G.MatchViewerLog
 if not M then
-    -- Ne devrait pas arriver (## Dependencies: MatchViewerLog).
+    -- Should not happen (## Dependencies: MatchViewerLog).
     print("|cffff4040MatchScriptViewerLog|r: MatchViewerLog introuvable.")
     return
 end
 ns.MVL = M
 
--- Bus + facade events : ceux de MVL (aucun systeme parallele).
+-- Bus + event facade: MVL's (no parallel system).
 ns.On               = M.On
 ns.Fire             = M.Fire
 ns.RegisterWowEvent = M.RegisterWowEvent
 
--- Registre de modules propre au compagnon.
+-- The companion's own module registry.
 ns.modules = {}
 function ns.RegisterModule(name, tbl)
     tbl = tbl or {}
@@ -31,7 +30,7 @@ function ns.RegisterModule(name, tbl)
     return tbl
 end
 
--- Traduction (locales chargees avant ce fichier).
+-- Translation (locales are loaded before this file).
 local locale   = GetLocale()
 local strings  = (ns._locales and (ns._locales[locale] or ns._locales.enUS)) or {}
 local fallback = (ns._locales and ns._locales.enUS) or {}
@@ -45,7 +44,7 @@ function ns.Debug(...)
     end
 end
 
--- Base sauvegardee : disponible seulement a ADDON_LOADED.
+-- Saved database: only available on ADDON_LOADED.
 ns.RegisterWowEvent("ADDON_LOADED", function(loaded)
     if loaded ~= addonName then return end
     MatchScriptViewerLogDB = MatchScriptViewerLogDB or {}

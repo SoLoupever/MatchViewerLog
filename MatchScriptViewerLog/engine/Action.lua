@@ -1,6 +1,6 @@
 local addonName, ns = ...
 
--- ENGINE/ACTION — registre + parseur d'actions (portage fidele).
+-- ENGINE/ACTION: action registry and parser (faithful port).
 
 local E    = ns.Engine
 local Util = E.Util

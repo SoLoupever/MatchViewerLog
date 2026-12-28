@@ -1,15 +1,15 @@
 local addonName, ns = ...
 
 -- ====================================================
--- PUBLICAPI — expose _G.MatchScriptViewerLog pour le convertisseur
--- (MatchViewerLog_Converter), qui importe les scripts tdBattlePetScript.
--- On ne recree rien : ces helpers delèguent a ScriptStore / Engine et
--- ecrivent dans MatchScriptViewerLogDB. Aucune dependance dure : MSVL
--- fonctionne seul si le convertisseur est absent.
+-- PUBLICAPI: exposes _G.MatchScriptViewerLog for the converter
+-- (MatchViewerLog_Converter), which imports tdBattlePetScript scripts. Nothing is
+-- recreated: these helpers delegate to ScriptStore / Engine and write to
+-- MatchScriptViewerLogDB. No hard dependency: MSVL works on its own if the converter is
+-- missing.
 -- ====================================================
 
 local API = {
-    -- Ecrit un script "code" sur une equipe. true si ok.
+    -- Writes a "code" script on a team. true if ok.
     StoreScriptCode = function(teamID, code)
         local s = ns.Scripts and ns.Scripts.Ensure(teamID)
         if not s then return false end
@@ -17,7 +17,7 @@ local API = {
         return true
     end,
 
-    -- Valide un code via le moteur : true si compilable, false sinon.
+    -- Validates code through the engine: true if it compiles, false otherwise.
     ValidateCode = function(code)
         if ns.Engine and ns.Engine.Build then
             return (ns.Engine.Build(code)) and true or false
@@ -25,14 +25,14 @@ local API = {
         return true
     end,
 
-    -- Signale un changement de scripts (rafraichit l'UI + le marqueur MVL).
+    -- Reports a script change (refreshes the UI and the MVL marker).
     NotifyScriptsChanged = function() if ns.Fire then ns.Fire("MSVL_SCRIPTS_CHANGED") end end,
 
-    -- Drapeau "import deja fait" (evite de reimporter a chaque connexion).
+    -- "Import already done" flag (avoids reimporting on every login).
     IsImported  = function() return ns.DB and ns.DB.settings and ns.DB.settings.imported or false end,
     SetImported = function(v) if ns.DB and ns.DB.settings then ns.DB.settings.imported = v and true or false end end,
 
-    -- Traduction MSVL (repli ; le convertisseur a ses propres locales).
+    -- MSVL translation (fallback; the converter has its own locales).
     L = function(key) return ns.L(key) end,
 }
 

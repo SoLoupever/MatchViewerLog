@@ -1,22 +1,20 @@
 local addonName, ns = ...
 
 -- ====================================================
--- TDSCRIPT — importe les scripts de tdBattlePetScript (Pet Battle
--- Scripts) et les rattache aux equipes MVL. Les scripts sont dans
--- TD_DB_BATTLEPETSCRIPT_GLOBAL.scripts.Rematch[teamID] = { name, code },
--- indexes par teamID Rematch. On retrouve l'equipe MVL correspondante
--- par la MEME cle que l'import Rematch (nom + mascottes triees), via
--- Rematch5SavedTeams. Repli par nom si besoin. Ecrit les scripts dans
--- MatchScriptViewerLogDB via l'API publique de MSVL.
+-- TDSCRIPT: imports tdBattlePetScript (Pet Battle Scripts) scripts and attaches them to
+-- MVL teams. The scripts are in TD_DB_BATTLEPETSCRIPT_GLOBAL.scripts.Rematch[teamID] = {
+-- name, code }, indexed by Rematch teamID. The MVL team is found with the SAME key as
+-- the Rematch import (name + sorted pets), through Rematch5SavedTeams. Fallback by name
+-- if needed. Writes the scripts to MatchScriptViewerLogDB through MSVL's public API.
 -- ====================================================
 
 local MVL  = ns.MVL
 local MSVL = ns.MSVL
-if not MSVL then return end   -- MatchScriptViewerLog absent : rien a importer.
+if not MSVL then return end   -- MatchScriptViewerLog missing: nothing to import.
 
 local Import = ns.RegisterModule("ImportTd", {})
 
--- Reproduit exactement la cle d'import de MVL (source/Import.lua).
+-- Reproduces exactly MVL's import key (source/Import.lua).
 local function TeamKey(name, pets)
     local ids = {}
     for _, p in ipairs(pets or {}) do ids[#ids + 1] = tostring(p) end
@@ -24,20 +22,20 @@ local function TeamKey(name, pets)
     return (name or ""):lower() .. "|" .. table.concat(ids, ",")
 end
 
--- Ecrit le code sur l'equipe MVL (sans passer par la validation stricte,
--- pour ne perdre aucun script ; la validation sert au rapport).
+-- Writes the code on the MVL team (skipping strict validation so no script is lost;
+-- validation is used for the report).
 local function StoreCode(teamID, code)
     MSVL.StoreScriptCode(teamID, code)
 end
 
 local function GetScripts()
-    -- AceDB range les donnees sous .global (cle du fichier SavedVariables).
+    -- AceDB stores the data under .global (key of the SavedVariables file).
     local td = _G.TD_DB_BATTLEPETSCRIPT_GLOBAL
     local scripts = td and td.global and td.global.scripts
     return type(scripts) == "table" and scripts or nil
 end
 
--- Nombre d'equipes Rematch ayant un script (memes replis que Run).
+-- Number of Rematch teams that have a script (same fallbacks as Run).
 function Import.Count()
     local scripts, rematch = GetScripts(), _G.Rematch5SavedTeams
     if not scripts or type(rematch) ~= "table" then return 0 end
@@ -76,7 +74,7 @@ function Import.Run(verbose)
         return 0, 0, 0
     end
 
-    -- Index des equipes MVL : par srcKey et par nom.
+    -- Index of MVL teams: by srcKey and by name.
     local byKey, byName = {}, {}
     for id, t in pairs(teams) do
         if t.srcKey then byKey[t.srcKey] = id end
@@ -86,13 +84,13 @@ function Import.Run(verbose)
     local rematch = _G.Rematch5SavedTeams
 
     local function FindTeam(scriptKey, data)
-        -- 1) via la team Rematch d'origine (cle exacte nom+mascottes).
+        -- 1) through the original Rematch team (exact name+pets key).
         local rt = rematch and rematch[scriptKey]
         if rt then
             local id = byKey[TeamKey(rt.name, rt.pets)]
             if id then return id end
         end
-        -- 2) repli par nom du script.
+        -- 2) fallback by script name.
         if data.name then return byName[data.name:lower()] end
     end
 
@@ -129,10 +127,10 @@ function Import.Run(verbose)
     return matched, total, errors
 end
 
--- Declencheur expose (slash /msvl import, bouton "Importer Rematch").
+-- Exposed trigger (slash /msvl import, "Import Rematch" button).
 ns.API.ImportTd = Import.Run
 
--- Import automatique une seule fois (apres que MVL a charge ses equipes).
+-- Automatic import, only once (after MVL has loaded its teams).
 local function AutoRun()
     if not ns.modules.Import.Blocked() and not MSVL.IsImported() then
         if _G.TD_DB_BATTLEPETSCRIPT_GLOBAL then Import.Run(false) end

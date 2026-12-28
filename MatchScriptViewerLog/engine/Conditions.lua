@@ -1,6 +1,6 @@
 local addonName, ns = ...
 
--- ENGINE/CONDITIONS — implementations des conditions (portage fidele).
+-- ENGINE/CONDITIONS: condition implementations (faithful port).
 
 local E         = ns.Engine
 local Util      = E.Util

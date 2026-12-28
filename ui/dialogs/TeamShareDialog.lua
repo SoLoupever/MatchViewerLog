@@ -1,16 +1,15 @@
 local addonName, ns = ...
 
 -- ====================================================
--- TEAMSHAREDIALOG — fenetre d'import d'equipe et d'export/import de
--- categorie (code copiable). L'export d'equipe : TeamExportDialog.lua.
--- Partie UI de TeamShare : encodage/decodage et application du payload
--- vivent dans fonctionnalite/TeamShare.lua (ns.TeamShare), ce fichier ne
--- fait que construire/piloter la fenetre autour de ce codec.
+-- TEAMSHAREDIALOG: team import window and category export/import window (copyable code).
+-- Team export: TeamExportDialog.lua. UI part of TeamShare: encoding/decoding and
+-- applying the payload live in features/TeamShare.lua (ns.TeamShare); this file only
+-- builds/drives the window around that codec.
 -- ====================================================
 
 local TeamShare = ns.TeamShare
 
--- une seule frame reutilisee, mode import / exportCat / importCat.
+-- a single frame reused, mode import / exportCat / importCat.
 local dlg, RefreshExportCategoryCode
 
 local function ShowDetected()
@@ -59,7 +58,7 @@ local function EnsureDlg()
     local close = CreateFrame("Button", nil, dlg, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", 0, 0)
 
-    -- Resume de composition (icones inline).
+    -- Setup summary (inline icons).
     dlg.summary = dlg:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     dlg.summary:SetPoint("TOPLEFT", 16, -38); dlg.summary:SetPoint("RIGHT", -16, 0)
     dlg.summary:SetJustifyH("LEFT"); dlg.summary:SetSpacing(4)
@@ -67,8 +66,8 @@ local function EnsureDlg()
     dlg.scriptFS = dlg:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     dlg.scriptFS:SetPoint("TOPLEFT", dlg.summary, "BOTTOMLEFT", 0, -6)
 
-    -- Choix de categorie (mode import uniquement). Selecteur reutilise de
-    -- TeamDialog : la team importee entre directement dans cette categorie.
+    -- Category choice (import mode only). Picker reused from TeamDialog: the imported
+    -- team goes straight into this category.
     dlg.catLabel = dlg:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     dlg.catLabel:SetPoint("TOPLEFT", 16, -126)
     dlg.picker = ns.TeamDialog and ns.TeamDialog.MakeCategoryPicker(dlg) or nil
@@ -77,9 +76,9 @@ local function EnsureDlg()
         dlg.picker:SetPoint("RIGHT", dlg, "RIGHT", -16, 0)
     end
 
-    -- Nom de la nouvelle categorie (mode importCat uniquement, meme
-    -- emplacement que catLabel/picker : jamais visibles ensemble). Laisse
-    -- vide, le nom decode du code (categorie MVL) sert de repli.
+    -- Name of the new category (importCat mode only, same spot as catLabel/picker: never
+    -- visible together). If left empty, the name decoded from the code (MVL category) is
+    -- the fallback.
     dlg.catNameLabel = dlg:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     dlg.catNameLabel:SetPoint("TOPLEFT", 16, -126)
     dlg.catNameLabel:Hide()
@@ -89,15 +88,15 @@ local function EnsureDlg()
     dlg.catNameEdit:SetPoint("RIGHT", dlg, "RIGHT", -16, 0)
     dlg.catNameEdit:Hide()
 
-    -- Format detecte du code colle (modes import).
+    -- Detected format of the pasted code (import modes).
     dlg.detectFS = dlg:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     dlg.detectFS:SetPoint("TOPLEFT", 16, -105); dlg.detectFS:SetPoint("RIGHT", dlg, "RIGHT", -16, 0)
     dlg.detectFS:SetJustifyH("LEFT"); dlg.detectFS:SetWordWrap(true); dlg.detectFS:SetMaxLines(2)
 
-    -- Case "breed" (mode exportCat) : inclure le breed exact des mascottes dans
-    -- le code (l'import chez le destinataire devient strict sur le breed) ou
-    -- non (breed "0" ecrit, import tolerant par rarete/niveau, comme avant
-    -- cette case). Decochee par defaut, reinitialisee a chaque ouverture.
+    -- "Breed" checkbox (exportCat mode): include the exact breed of the pets in the code
+    -- (the import on the other side becomes strict on breed) or not (breed "0" written,
+    -- tolerant import by rarity/level, as before this checkbox). Unchecked by default,
+    -- reset on every opening.
     dlg.breedChk = CreateFrame("CheckButton", nil, dlg, "UICheckButtonTemplate")
     dlg.breedChk:SetSize(22, 22); dlg.breedChk:SetPoint("TOPLEFT", 14, -100)
     dlg.breedChk.text = dlg.breedChk:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -112,9 +111,9 @@ local function EnsureDlg()
     local function OnOptionClick() RefreshExportCategoryCode(dlg.catID) end
     dlg.breedChk:SetScript("OnClick", OnOptionClick)
 
-    -- Case "notes" (mode exportCat) : joindre les notes des teams de la
-    -- categorie au code. Sur la meme ligne que la case breed, decochee
-    -- par defaut, reinitialisee a chaque ouverture ; grisee si rien a joindre.
+    -- "Notes" checkbox (exportCat mode): attach the notes of the category's teams to the
+    -- code. On the same line as the breed checkbox, unchecked by default, reset on every
+    -- opening; greyed if there is nothing to attach.
     dlg.notesChk = CreateFrame("CheckButton", nil, dlg, "UICheckButtonTemplate")
     dlg.notesChk:SetSize(22, 22); dlg.notesChk:SetPoint("LEFT", dlg.breedChk.text, "RIGHT", 14, 0)
     dlg.notesChk.text = dlg.notesChk:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -128,7 +127,7 @@ local function EnsureDlg()
     dlg.notesChk:SetScript("OnLeave", function() GameTooltip:Hide() end)
     dlg.notesChk:SetScript("OnClick", OnOptionClick)
 
-    -- Zone de code (EditBox multiligne dans un ScrollFrame).
+    -- Code area (multiline EditBox in a ScrollFrame).
     local box = CreateFrame("Frame", nil, dlg, "BackdropTemplate")
     box:SetPoint("TOPLEFT", 14, -150); box:SetPoint("BOTTOMRIGHT", -14, 46)
     box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
@@ -153,7 +152,7 @@ local function EnsureDlg()
     dlg.hintFS:SetPoint("BOTTOMLEFT", 16, 20); dlg.hintFS:SetPoint("RIGHT", dlg, "RIGHT", -120, 0)
     dlg.hintFS:SetJustifyH("LEFT")
 
-    -- Bouton d'action (Importer / Tout selectionner), au theme actif.
+    -- Action button (Import / Select all), in the active theme.
     dlg.action = ns.Style.Button(dlg, "", 100, 22, {
         bg = { 0.16, 0.10, 0.22, 1 }, border = { 0.55, 0.35, 0.85, 1 },
     })
@@ -162,7 +161,7 @@ local function EnsureDlg()
     return dlg
 end
 
--- Resume texte d'une composition (a partir de l'equipe chargee).
+-- Text summary of a setup (from the loaded team).
 local function ComposeSummary()
     local c = ns.Teams.current
     local lines = {}
@@ -198,8 +197,8 @@ local function ComposeSummary()
     return table.concat(lines, "\n")
 end
 
--- Resume texte d'une categorie (mode exportCat) : nom + liste des teams
--- qu'elle contient (pas le detail des slots, trop dense pour plusieurs teams).
+-- Text summary of a category (exportCat mode): name + list of its teams (not the slot
+-- details, too dense for several teams).
 local function ComposeCategorySummary(catID)
     local cat = ns.Cats and ns.Cats.GetByID(catID)
     local teams = ns.Cats and ns.Cats.TeamsIn(catID) or {}
@@ -209,7 +208,7 @@ local function ComposeCategorySummary(catID)
     return table.concat(lines, "\n")
 end
 
--- Reconstruit le code affiche (depend des cases breed / notes).
+-- Rebuilds the displayed code (depends on the breed / notes checkboxes).
 function RefreshExportCategoryCode(catID)
     if not (dlg and dlg.mode == "exportCat") then return end
     local code = TeamShare.EncodeCategory(catID, dlg.breedChk and dlg.breedChk:GetChecked(),
@@ -217,8 +216,8 @@ function RefreshExportCategoryCode(catID)
     dlg.edit:SetText(code or "")
 end
 
--- Cache tous les champs specifiques a un mode : point de depart commun des
--- 3 Open*, chacun ne reaffiche ensuite que ce qui le concerne.
+-- Hides all the mode-specific fields: common starting point of the 3 Open*, each then
+-- only shows what concerns it.
 local function HideModeFields()
     dlg.catLabel:Hide(); if dlg.picker then dlg.picker:Hide() end
     dlg.catNameLabel:Hide(); dlg.catNameEdit:Hide()
@@ -227,8 +226,8 @@ local function HideModeFields()
     if dlg.notesChk then dlg.notesChk:Hide() end
 end
 
--- Reinitialise la case notes a l'ouverture d'un export ; grisee si aucune
--- note a joindre (hasNotes).
+-- Resets the notes checkbox when an export opens; greyed if there are no notes to attach
+-- (hasNotes).
 local function ResetNotesChk(hasNotes)
     if not dlg.notesChk then return end
     dlg.notesChk:SetChecked(false)
@@ -237,7 +236,7 @@ local function ResetNotesChk(hasNotes)
     dlg.notesChk:Show()
 end
 
--- categoryID optionnel : pre-remplit le selecteur (clic droit sur une categorie).
+-- optional categoryID: pre-fills the picker (right-click on a category).
 function TeamShare.OpenImport(categoryID)
     EnsureDlg()
     ns.Fire("SHARE_WINDOW_OPEN", "share")
@@ -275,7 +274,7 @@ function TeamShare.OpenImport(categoryID)
     dlg:Show(); dlg:Raise(); dlg.edit:SetFocus()
 end
 
--- Exporte une categorie entiere (toutes ses teams) en un seul code.
+-- Exports a whole category (all its teams) as a single code.
 function TeamShare.OpenExportCategory(catID)
     EnsureDlg()
     ns.Fire("SHARE_WINDOW_OPEN", "share")
@@ -309,10 +308,9 @@ function TeamShare.OpenExportCategory(catID)
     dlg:Show(); dlg:Raise()
 end
 
--- Importe une categorie entiere : code de categorie MVL, ou
--- plusieurs codes Xufu colles a la suite. existingCategoryID optionnel :
--- rejoint une categorie existante au lieu d'en creer une nouvelle (dans ce
--- cas le champ nom est masque, inutile).
+-- Imports a whole category: MVL category code, or several Xufu codes pasted one after
+-- another. optional existingCategoryID: joins an existing category instead of creating a
+-- new one (the name field is then hidden, useless).
 function TeamShare.OpenImportCategory(existingCategoryID)
     EnsureDlg()
     ns.Fire("SHARE_WINDOW_OPEN", "share")

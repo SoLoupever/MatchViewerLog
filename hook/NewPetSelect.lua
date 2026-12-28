@@ -1,11 +1,10 @@
 local addonName, ns = ...
 
 -- ====================================================
--- NEWPETSELECT — clic sur le toast Blizzard "nouvelle mascotte".
--- Blizzard ouvre le Codex et appelle PetJournal_SelectPet(journal,
--- petID). Notre fenetre recouvre le journal : on relaie la selection
--- vers la liste MVL (selection + defilement). Aucune dependance dure : si la fonction
--- Blizzard n'existe pas, on ne fait rien.
+-- NEWPETSELECT: click on Blizzard's "new pet" toast. Blizzard opens the Codex and calls
+-- PetJournal_SelectPet(journal, petID). Our window covers the journal: the selection is
+-- relayed to the MVL list (selection + scroll). No hard dependency: if the Blizzard
+-- function does not exist, nothing is done.
 -- ====================================================
 
 ns.RegisterModule("NewPetSelect", {})

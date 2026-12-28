@@ -1,14 +1,12 @@
 local addonName, ns = ...
 
 -- ====================================================
--- UTILITYBAR — petite rangee au-dessus du panneau droit (frame.utilityAnchor) :
--- ranimer les mascottes (sort 125439, avec animation de recharge), Pierre de combat
--- sans defaut (98715), Pierre de dressage sans defaut (116429), Bandage
--- de mascotte (86143), Chapeau de safari (jouet 92738, buff 158486 :
--- clic = met / re-clic = enleve), Friandises pour familier (98114 / 98112).
--- Tout a droite : l'invocation de la mascotte favorite aleatoire (sort
--- 243819). Boutons SECURISES : utilisables seulement hors combat
--- (contrainte Blizzard sur cast/use).
+-- UTILITYBAR: small row above the right panel (frame.utilityAnchor): revive pets (spell
+-- 125439, with cooldown animation), Flawless Battle-Stone (98715), Flawless Training
+-- Stone (116429), Battle Pet Bandage (86143), Safari Hat (toy 92738, buff 158486: click
+-- = put on / click again = take off), pet treats (98114 / 98112). Far right: summon a
+-- random favorite pet (spell 243819). SECURE buttons: usable only out of combat
+-- (Blizzard restriction on cast/use).
 -- ====================================================
 
 ns.RegisterModule("UtilityBar", {})
@@ -57,7 +55,7 @@ local function ItemCount(id)
     return C_Item.GetItemCount(id) or 0
 end
 
--- Buff du chapeau de safari present sur le joueur ?
+-- Is the Safari Hat buff on the player?
 local function SafariActive()
     if C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID then
         return C_UnitAuras.GetPlayerAuraBySpellID(SAFARI_BUFF) ~= nil
@@ -68,8 +66,8 @@ local function SafariActive()
     return false
 end
 
--- Toggle du chapeau : macro "utiliser" quand absent, "annuler l'aura" quand
--- present. Fleche sur l'icone quand actif. Ne reecrit pas l'attribut en combat.
+-- Hat toggle: "use" macro when absent, "cancel aura" when present. Arrow on the icon
+-- when active. Does not rewrite the attribute in combat.
 local function UpdateSafari(b)
     if not b then return end
     b.icon:SetTexture(ItemTexture(SAFARI_TOY) or 134400)
@@ -87,7 +85,7 @@ local function UpdateSafari(b)
     end
 end
 
--- Met a jour icone/compteur/recharge et grise si indisponible.
+-- Updates icon/count/cooldown and greys out if unavailable.
 local function RefreshButton(b)
     if b.kind == "spell" then
         b.icon:SetTexture(SpellTexture(b.id) or 134400)
@@ -117,14 +115,15 @@ local function MakeButton(parent, kind, id, macro)
     b.kind, b.id = kind, id
 
     if macro then
-        -- Sort hors grimoire (non castable par nom) : passe par la commande.
+        -- Spell outside the spellbook (cannot be cast by name): goes through the
+        -- command.
         b:SetAttribute("type", "macro")
         b:SetAttribute("macrotext", macro)
     elseif kind == "spell" then
         b:SetAttribute("type", "spell")
         b:SetAttribute("spell", SpellName(id) or id)
     elseif kind == "safari" then
-        -- Toggle via macro (macrotext regle par UpdateSafari).
+        -- Toggle through a macro (macrotext set by UpdateSafari).
         b:SetAttribute("type", "macro")
     else
         b:SetAttribute("type", "item")
@@ -138,7 +137,7 @@ local function MakeButton(parent, kind, id, macro)
     b.count = b:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     b.count:SetPoint("BOTTOMRIGHT", 0, 1)
 
-    -- Fleche "actif" du chapeau de safari (montree par UpdateSafari quand le buff est la).
+    -- Safari Hat "active" arrow (shown by UpdateSafari when the buff is there).
     if kind == "safari" then
         b.arrow = b:CreateTexture(nil, "OVERLAY")
         b.arrow:SetTexture("Interface\\Buttons\\Arrow-Up-Up")
@@ -147,7 +146,7 @@ local function MakeButton(parent, kind, id, macro)
         b.arrow:Hide()
     end
 
-    -- Animation de recharge Blizzard (sort de ranimation).
+    -- Blizzard cooldown animation (revive spell).
     if kind == "spell" then
         b.cd = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
         b.cd:SetAllPoints(b.icon)
@@ -174,8 +173,8 @@ local function DoBuild()
     bar:SetHeight(BTN)
     bar:SetAllPoints(anchor)
 
-    -- Groupe de gauche (ordre d'affichage) et groupe de droite (le dernier
-    -- de la liste est colle au bord droit : le plus a droite de tous).
+    -- Left group (display order) and right group (the last of the list is stuck to the
+    -- right edge: the rightmost of all).
     local leftDefs = {
         { kind = "spell",  id = REVIVE_SPELL },
         { kind = "item",   id = STONE_ITEM },
@@ -205,8 +204,7 @@ local function DoBuild()
     RefreshAll()
 end
 
--- Construction hors combat (les boutons securises ne peuvent pas etre
--- crees/configures en combat).
+-- Built out of combat (secure buttons cannot be created/configured in combat).
 local function BuildWhenSafe()
     if built then return end
     if InCombatLockdown() then
@@ -220,11 +218,11 @@ ns.On("MVL_FRAME_READY", BuildWhenSafe)
 ns.On("MVL_FRAME_SHOW", function() if built then RefreshAll() end end)
 ns.RegisterWowEvent("BAG_UPDATE_DELAYED", function() if built then RefreshAll() end end, true)
 ns.RegisterWowEvent("SPELLS_CHANGED", function() if built then RefreshAll() end end, true)
--- Recharge du sort de ranimation : rafraichit l'animation.
+-- Revive spell cooldown: refresh the animation.
 ns.RegisterWowEvent("SPELL_UPDATE_COOLDOWN", function() if built then RefreshAll() end end, true)
--- Buff du chapeau ajoute/retire : on met a jour le toggle.
+-- Hat buff added/removed: update the toggle.
 ns.RegisterWowUnitEvent("UNIT_AURA", "player", function()
     if safariBtn then UpdateSafari(safariBtn) end
 end, true)
--- Sortie de combat : (re)regle la macro du toggle qui etait bloquee en combat.
+-- Leaving combat: (re)set the toggle macro that was blocked in combat.
 ns.RegisterWowEvent("PLAYER_REGEN_ENABLED", function() if safariBtn then UpdateSafari(safariBtn) end end, true)

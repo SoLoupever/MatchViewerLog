@@ -1,10 +1,9 @@
 local addonName, ns = ...
 
 -- ====================================================
--- TYPEBAR — barre Type / Fort vs / Faible vs + 10 types, en haut
--- de la colonne gauche (sous la recherche). Pilote le filtre natif
--- C_PetJournal et diffuse ROSTER_REFRESH pour que LeftPanel
--- reconstruise la liste.
+-- TYPEBAR: Type / Strong vs / Weak vs bar + 10 types, at the top of the left column
+-- (under the search). Drives the native C_PetJournal filter and fires ROSTER_REFRESH so
+-- LeftPanel rebuilds the list.
 -- ====================================================
 
 ns.RegisterModule("TypeBar", {})
@@ -13,16 +12,16 @@ local bar, typeBtns, tabBtns, levelBtns, dupeBtn = nil, {}, {}, {}, nil
 local state = { mode = "type", type = nil }
 local COL = ns.Style.COL
 local TAB_H = 20
-local ROW2_Y = -28     -- rangee des filtres ronds, sous les onglets
+local ROW2_Y = -28     -- row of round filters, under the tabs
 
--- Filtre de niveau partage avec LeftPanel : nil | "max" (25) | "notmax".
+-- Level filter shared with LeftPanel: nil | "max" (25) | "notmax".
 ns.LevelFilter = ns.LevelFilter or nil
--- Filtre "doublons" (independant) : true = uniquement les especes possedees > 1 fois.
+-- "Duplicates" filter (independent): true = only species owned more than once.
 ns.DupeFilter = ns.DupeFilter or nil
 
 local function TypeIcon(t)
-    -- GetPetTypeTexture renvoie l'icone unique (celle de la liste Blizzard).
-    -- On evite Interface\PetBattles\PetIcon-* qui est un sprite a 2 images.
+    -- GetPetTypeTexture returns the single icon (the one of the Blizzard list). We avoid
+    -- Interface\PetBattles\PetIcon-*, which is a 2-image sprite.
     if GetPetTypeTexture then return GetPetTypeTexture(t) end
     if PET_TYPE_SUFFIX and PET_TYPE_SUFFIX[t] then
         return "Interface\\PetBattles\\PetIcon-" .. PET_TYPE_SUFFIX[t]
@@ -51,7 +50,7 @@ end
 local function UpdateVisuals()
     for mode, b in pairs(tabBtns) do b:SetActive(mode == state.mode) end
     for i, b in ipairs(typeBtns) do
-        -- Anneau dore autour du rond si selectionne.
+        -- Gold ring around the circle if selected.
         b.ring:SetShown(state.type == i)
     end
     for _, b in pairs(levelBtns) do
@@ -81,18 +80,18 @@ local function MakeType(petType, x, size)
     local b = CreateFrame("Button", nil, bar)
     b:SetSize(size, size)
     b:SetPoint("TOPLEFT", x, ROW2_Y)
-    -- Anneau dore (montre par UpdateVisuals quand le type est selectionne).
+    -- Gold ring (shown by UpdateVisuals when the type is selected).
     b.ring = b:CreateTexture(nil, "BACKGROUND")
     b.ring:SetAllPoints(); b.ring:SetColorTexture(1, 0.82, 0, 1); b.ring:Hide()
     local icon = b:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("TOPLEFT", 1, -1); icon:SetPoint("BOTTOMRIGHT", -1, 1)
     icon:SetTexture(TypeIcon(petType))
-    -- L'icone nette est une sous-region de l'atlas PetIcon-* (memes
-    -- TexCoords que la carte de mascotte Blizzard, quel que soit le type).
-    icon:SetTexCoord(0.796875, 0.4921875, 0.50390625, 0.65625)
+    -- The sharp icon is a sub-region of the PetIcon-* atlas (same TexCoords as
+    -- Blizzard's pet card, whatever the type).
+    icon:SetTexCoord(unpack(ns.Style.TYPE_COORDS))
     local hl = b:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetColorTexture(1, 1, 1, 0.18)
     b:SetScript("OnClick", function()
-        -- Toggle explicite : "cond and nil or x" ne peut jamais renvoyer nil.
+        -- Explicit toggle: "cond and nil or x" can never return nil.
         if state.type == petType then state.type = nil else state.type = petType end
         UpdateVisuals(); ApplyFilter()
     end)
@@ -103,8 +102,8 @@ local function MakeType(petType, x, size)
     typeBtns[petType] = b
 end
 
--- Bouton de filtre de niveau : meme style que les types, mais un chiffre
--- au centre. kind = "max" (25) ou "notmax" (1). Combinable avec un type.
+-- Level filter button: same style as the types, but a number in the center. kind = "max"
+-- (25) or "notmax" (1). Can be combined with a type.
 local function MakeLevel(kind, label, tip, x, size)
     local b = CreateFrame("Button", nil, bar, "BackdropTemplate")
     b:SetSize(size, size)
@@ -125,8 +124,8 @@ local function MakeLevel(kind, label, tip, x, size)
     levelBtns[kind] = b
 end
 
--- Bouton filtre "doublons" : meme plaque que les types, mais une icone fixe.
--- Toggle independant (ns.DupeFilter), combinable avec type + filtre de niveau.
+-- "Duplicates" filter button: same plate as the types, but a fixed icon. Independent
+-- toggle (ns.DupeFilter), combinable with type + level filter.
 local function MakeDupe(x, size)
     local b = CreateFrame("Button", nil, bar, "BackdropTemplate")
     b:SetSize(size, size)
@@ -179,8 +178,8 @@ local function Build()
     end)
     gear:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-    -- 13 colonnes : "25" | 10 types | "1" | doublons. Les filtres de niveau
-    -- encadrent la rangee des types ; le filtre doublons suit, tous combinables.
+    -- 13 columns: "25" | 10 types | "1" | duplicates. The level filters frame the type
+    -- row; the duplicates filter follows, all combinable.
     local n = ns.NUM_PET_TYPES
     local cols = n + 3
     local size = math.min(19, math.floor((W - (cols - 1) * gap) / cols))

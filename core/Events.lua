@@ -1,11 +1,10 @@
 local addonName, ns = ...
 
 -- ====================================================
--- EVENTS — bus interne (ns.On / ns.Fire) et facade unique
--- pour les events WoW (ns.RegisterWowEvent). Un seul frame
--- d'ecoute : pas de CreateFrame:RegisterEvent eparpilles.
--- Les erreurs d'un abonne sont isolees (pcall) pour ne pas
--- casser les autres — anti effet domino.
+-- EVENTS: internal bus (ns.On / ns.Fire) and single facade for WoW events
+-- (ns.RegisterWowEvent). A single listening frame: no scattered
+-- CreateFrame:RegisterEvent. A subscriber's errors are isolated (pcall) so they do not
+-- break the others (no domino effect).
 -- ====================================================
 
 local bus = {}
@@ -24,14 +23,14 @@ function ns.Fire(evt, ...)
     end
 end
 
--- Etat de la fenetre : les handlers "visibleOnly" ne tournent que ouverte
--- (les refresh se refont deja a MVL_FRAME_SHOW).
+-- Window state: "visibleOnly" handlers only run while it is open (refreshes are redone
+-- on MVL_FRAME_SHOW anyway).
 local shown = false
 ns.On("MVL_FRAME_SHOW", function() shown = true end)
 ns.On("MVL_FRAME_HIDE", function() shown = false end)
 function ns.IsFrameShown() return shown end
 
--- Regroupe une rafale d'appels en un seul passage differe (fn sans argument).
+-- Groups a burst of calls into a single deferred pass (fn without argument).
 function ns.Coalesce(fn, delay)
     local pending = false
     local function run() pending = false; fn() end
@@ -42,7 +41,7 @@ function ns.Coalesce(fn, delay)
     end
 end
 
--- Facade events WoW. visibleOnly : ignore l'event tant que la fenetre est fermee.
+-- WoW event facade. visibleOnly: ignores the event while the window is closed.
 local wowFrame    = CreateFrame("Frame")
 local wowHandlers = {}
 
@@ -68,9 +67,9 @@ end
 
 wowFrame:SetScript("OnEvent", function(_, evt, ...) Dispatch(evt, ...) end)
 
--- Event filtre sur une unite (RegisterUnitEvent) : evite de recevoir
--- UNIT_AURA & co pour toutes les unites. Frame dediee : un RegisterEvent
--- sur le meme frame annulerait le filtre.
+-- Event filtered on a unit (RegisterUnitEvent): avoids receiving UNIT_AURA and co for
+-- every unit. Dedicated frame: a RegisterEvent on the same frame would cancel the
+-- filter.
 local unitFrame = CreateFrame("Frame")
 unitFrame:SetScript("OnEvent", function(_, evt, ...) Dispatch(evt, ...) end)
 

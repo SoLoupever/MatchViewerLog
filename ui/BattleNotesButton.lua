@@ -1,11 +1,10 @@
 local addonName, ns = ...
 
 -- ====================================================
--- BATTLENOTESBUTTON — bouton "Notes de la team" dans l'interface de combat
--- de mascottes. Ouvre NotesDialog (equipe chargee). Ancre a droite du
--- bouton script du compagnon s'il est present (trouve par son nom de frame,
--- aucun appel a son code), sinon a droite du bouton "Passer" de Blizzard.
--- Bouton non securise : utilisable en combat.
+-- BATTLENOTESBUTTON: "Team notes" button in the pet battle interface. Opens NotesDialog
+-- (loaded team). Anchored to the right of the companion's script button if present
+-- (found by its frame name, no call into its code), otherwise to the right of Blizzard's
+-- "Pass" button. Non-secure button: usable in combat.
 -- ====================================================
 
 ns.RegisterModule("BattleNotesButton", {})
@@ -22,7 +21,7 @@ local function CurrentNotes()
     return (id and ns.Teams.GetNotes(id)) or ""
 end
 
--- Grise l'icone quand la team n'a pas de notes.
+-- Greys the icon when the team has no notes.
 local function Refresh()
     if not (btn and active) then return end
     icon:SetDesaturated(CurrentNotes() == "")
@@ -42,8 +41,8 @@ Anchor = function()
     local h = skip and skip:GetHeight()
     if h and h > 0 then btn:SetSize(h, h) end
     local script = _G[SCRIPT_BTN]
-    -- Le bouton script re-pose ses ancres a chaque combat : on se recale
-    -- quand il s'affiche (une seule fois le hook).
+    -- The script button re-anchors itself at every battle: we realign when it shows
+    -- (hooked only once).
     if script and not hooked then
         hooked = true
         script:HookScript("OnShow", function() if active then Anchor() end end)
@@ -91,7 +90,7 @@ local function OnBattleStart()
     Anchor()
     btn:Show()
     Refresh()
-    -- Recale apres les handlers du meme event (le bouton script s'ancre apres nous).
+    -- Realign after the handlers of the same event (the script button anchors after us).
     C_Timer.After(0, function() if active and btn then Anchor() end end)
 end
 

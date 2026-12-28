@@ -1,11 +1,10 @@
 local addonName, ns = ...
 
 -- ====================================================
--- PETCARD — carte d'une mascotte (colonne gauche) : nom, pastille
--- type/niveau, description (bouton livre), rendu 3D, qualite/breed,
--- stats, breeds possibles, collecte, source, et les 6 sorts en 2
--- colonnes (numero + icone + type). Reste ouverte quand la mascotte
--- est selectionnee ; sinon s'affiche au survol et se ferme a la sortie.
+-- PETCARD: card of a pet (left column): name, type/level badge, description (book
+-- button), 3D render, quality/breed, stats, possible breeds, collected, source, and the
+-- 6 abilities in 2 columns (number + icon + type). Stays open when the pet is selected;
+-- otherwise shows on hover and closes on leave.
 -- ====================================================
 
 ns.RegisterModule("PetCard", {})
@@ -73,7 +72,7 @@ local function MakeSep(parent)
     return t
 end
 
--- Ligne "libelle a gauche / valeur alignee a droite".
+-- "Label on the left / right-aligned value" line.
 local function MakeRow(parent)
     local r = {}
     r.label = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -96,7 +95,7 @@ local function MakeCell(parent)
     b.num:SetPoint("LEFT")
     b.tex = grp:CreateTexture(nil, "ARTWORK")
     b.tex:SetSize(24, 24); b.tex:SetPoint("LEFT", 14, 0); b.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    -- Sort verrouille (niveau insuffisant) : cadenas + niveau requis.
+    -- Locked ability (level too low): lock + required level.
     b.lock = grp:CreateTexture(nil, "OVERLAY")
     b.lock:SetTexture("Interface\\PetBattles\\PetBattle-LockIcon")
     b.lock:SetSize(16, 16); b.lock:SetPoint("CENTER", b.tex); b.lock:Hide()
@@ -118,7 +117,7 @@ local function MakeCell(parent)
     return b
 end
 
-local Refresh   -- defini plus bas (le bouton description la rappelle)
+local Refresh   -- defined below (the description button calls it)
 
 local function EnsureCard()
     if card then return card end
@@ -127,7 +126,7 @@ local function EnsureCard()
     card:SetWidth(W)
     Style.Paint(card, COL.bg, COL.border)
 
-    -- En-tete : nom | pastille type+niveau | bouton description.
+    -- Header: name | type+level badge | description button.
     card.book = Style.Button(card, "", HEADER_H, HEADER_H, {
         border = COL.border, hover = COL.gold, activeBg = Style.Tint(COL.gold, 0.2), activeBorder = COL.gold,
     })
@@ -172,13 +171,13 @@ local function EnsureCard()
     card.name:SetPoint("LEFT", card, "TOPLEFT", PAD, -(HEADER_Y + HEADER_H / 2))
     card.name:SetPoint("RIGHT", card.pill, "LEFT", -8, 0)
 
-    -- Bouton fermer Blizzard (visible seulement en mode epingle/selection).
+    -- Blizzard close button (visible only in pinned/selected mode).
     card.close = CreateFrame("Button", nil, card, "UIPanelCloseButton")
     card.close:SetSize(26, 26); card.close:SetPoint("TOPRIGHT", 8, 8)
     card.close:SetScript("OnClick", function() card.closed = true; card:Hide() end)
     card.close:Hide()
 
-    -- Description (bascule par le bouton livre).
+    -- Description (toggled by the book button).
     card.desc = Style.Box(card, COL.card, COL.edge)
     card.desc:SetWidth(W - PAD * 2)
     card.desc.text = card.desc:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -186,13 +185,13 @@ local function EnsureCard()
     card.desc.text:SetJustifyH("LEFT"); card.desc.text:SetJustifyV("TOP"); card.desc.text:SetWordWrap(true)
     card.desc:Hide()
 
-    -- Bloc milieu : portrait 3D a gauche, qualite/breed + stats a droite.
+    -- Middle block: 3D portrait on the left, quality/breed + stats on the right.
     card.portrait = Style.Box(card, COL.card, COL.edge)
     card.portrait:SetSize(PORTRAIT_W, MID_H)
     card.model = CreateFrame("PlayerModel", nil, card.portrait)
     card.model:SetPoint("TOPLEFT", 1, -1); card.model:SetPoint("BOTTOMRIGHT", -1, 1)
 
-    -- Pastille "deja dans une team" : coin bas-droit du portrait.
+    -- "Already in a team" badge: bottom right corner of the portrait.
     card.team = ns.PetTeamBadge.Create(card, 18, "ANCHOR_RIGHT")
     card.team:SetPoint("BOTTOMRIGHT", card.portrait, "BOTTOMRIGHT", -4, 4)
     card.team:SetFrameLevel(card.model:GetFrameLevel() + 5)
@@ -238,11 +237,11 @@ local function EnsureCard()
     card.abilLabel = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     card.abilLabel:SetText(ns.L("CARD_ABILITIES"))
 
-    -- Sorts : colonne gauche = sorts 1-3, droite = 4-6 (meme numero de slot).
+    -- Abilities: left column = abilities 1-3, right = 4-6 (same slot number).
     card.abil = {}
     for a = 1, 6 do card.abil[a] = MakeCell(card) end
 
-    -- Cadeau non deballe : bouton en bas de carte (visible en mode epingle).
+    -- Unwrapped gift: button at the bottom of the card (visible in pinned mode).
     card.unwrap = Style.Button(card, UNWRAP, W - PAD * 2, 24, {
         border = COL.gold, hover = COL.gold, activeBorder = COL.gold,
     })
@@ -259,7 +258,7 @@ local function EnsureCard()
     return card
 end
 
--- Pose une ligne libelle/valeur a y, retourne sa hauteur.
+-- Places a label/value line at y, returns its height.
 local function PlaceRow(r, y)
     r.label:ClearAllPoints(); r.label:SetPoint("TOPLEFT", card, "TOPLEFT", PAD, -y)
     r.value:ClearAllPoints(); r.value:SetPoint("TOPRIGHT", card, "TOPRIGHT", -PAD, -y)
@@ -278,7 +277,7 @@ local function PlaceSep(sep, y)
     sep:Show()
 end
 
--- d : donnees deja calculees (voir Render).
+-- d: data already computed (see Render).
 local function Layout(d)
     local y = HEADER_Y + HEADER_H + 8
 
@@ -302,7 +301,7 @@ local function Layout(d)
 
     PlaceSep(card.sep1, y); y = y + 6
 
-    -- Breeds possibles (valeur multi-ligne possible).
+    -- Possible breeds (value may span several lines).
     if d.breeds then
         card.rowBreeds.value:SetText(d.breeds)
         y = y + PlaceRow(card.rowBreeds, y)
@@ -329,7 +328,7 @@ local function Layout(d)
         card.sep2:Hide(); card.srcLabel:Hide(); card.srcText:Hide()
     end
 
-    -- Sorts.
+    -- Abilities.
     local any = false
     for a = 1, 6 do
         local b = card.abil[a]
@@ -389,7 +388,7 @@ local function Layout(d)
     card:SetHeight(y + PAD)
 end
 
--- Rend la carte pour une espece ; petID nil = mascotte non possedee.
+-- Renders the card for a species; petID nil = uncollected pet.
 local function Render(anchor, speciesID, petID)
     if GetCursorInfo() == "battlepet" then PetCard.Hide(); return end
 
@@ -450,7 +449,7 @@ local function Render(anchor, speciesID, petID)
 
     Layout(d)
 
-    -- Bouton fermer visible uniquement quand c'est la selection epinglee.
+    -- Close button visible only when it is the pinned selection.
     card.close:SetShown(petID and petID == ns.selectedPetID or (not petID and speciesID == ns.selectedSpecies))
 
     card:ClearAllPoints()
@@ -472,18 +471,18 @@ local function FillSpecies(anchor, speciesID)
     Render(anchor, speciesID, nil)
 end
 
--- Survol.
+-- Hover.
 function PetCard.ShowFor(anchor, petID)
     if type(petID) == "string" then Fill(anchor, petID) end
 end
 
--- Survol d'une mascotte non possedee (par speciesID).
+-- Hover of an uncollected pet (by speciesID).
 function PetCard.ShowForSpecies(anchor, speciesID)
     if type(speciesID) == "number" then FillSpecies(anchor, speciesID) end
 end
 
--- Sortie de survol : revient a la mascotte selectionnee (mode epingle),
--- sauf si l'utilisateur a ferme la carte ; sinon ferme.
+-- Hover leave: go back to the selected pet (pinned mode), unless the user closed the
+-- card; otherwise close.
 function PetCard.OnLeave()
     if not (card and card.closed) and ns.Frame and ns.Frame.left then
         if ns.selectedPetID then Fill(ns.Frame.left, ns.selectedPetID); return
@@ -496,7 +495,7 @@ function PetCard.Hide()
     if card then card:Hide() end
 end
 
--- La selection change : (re)ouvre en mode epingle.
+-- The selection changes: (re)open in pinned mode.
 ns.On("PET_SELECTED", function()
     if card then card.closed = false end
     if ns.selectedPetID and ns.Frame and ns.Frame.left then
@@ -508,12 +507,11 @@ ns.On("PET_SELECTED", function()
     end
 end)
 
--- Fermeture du Codex : ferme la carte.
+-- Codex closing: close the card.
 ns.On("MVL_FRAME_HIDE", function() PetCard.Hide() end)
 
--- Pendant un drag de mascotte (vers un slot du centre), la carte epinglee
--- recouvre le slot du haut : on la masque tant qu'une mascotte est au curseur,
--- puis on restaure l'epingle au lacher.
+-- While a pet is being dragged (to a center slot), the pinned card covers the top slot:
+-- hide it while a pet is on the cursor, then restore the pin on drop.
 local dragHid = false
 local function RestorePinned()
     if not (ns.Frame and ns.Frame.left) or (card and card.closed) then return end

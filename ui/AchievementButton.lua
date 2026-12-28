@@ -1,9 +1,9 @@
 local addonName, ns = ...
 
 -- ====================================================
--- ACHIEVEMENTBUTTON — hauts faits mascottes (bouclier + points),
--- barre du haut, au milieu (remplit frame.achievBox). Clic = reutilise le handler
--- Blizzard du Codex (PetJournalAchievementStatus_OnClick).
+-- ACHIEVEMENTBUTTON: pet achievements (shield + points), top bar, in the middle (fills
+-- frame.achievBox). Click = reuses the Codex's Blizzard handler
+-- (PetJournalAchievementStatus_OnClick).
 -- ====================================================
 
 ns.RegisterModule("AchievementButton", {})

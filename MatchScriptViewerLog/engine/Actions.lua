@@ -1,8 +1,8 @@
 local addonName, ns = ...
 
--- ENGINE/ACTIONS — implementations des actions (portage fidele).
--- Les appels C_PetBattles sont proteges : ne sont executes que quand
--- Action:Run est atteint depuis le OnClick materiel du bouton (run=true).
+-- ENGINE/ACTIONS: action implementations (faithful port). C_PetBattles calls are
+-- protected: they only run when Action:Run is reached from the button's hardware OnClick
+-- (run=true).
 
 local E    = ns.Engine
 local Util = E.Util

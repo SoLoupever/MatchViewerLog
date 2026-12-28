@@ -1,8 +1,8 @@
 local addonName, ns = ...
 
 -- ====================================================
--- TEAMEXPORTDIALOG — fenetre d'export de l'equipe chargee. Codec :
--- ns.TeamShare ; apparence : ns.Style (theme actif).
+-- TEAMEXPORTDIALOG: export window of the loaded team. Codec: ns.TeamShare; appearance:
+-- ns.Style (active theme).
 -- ====================================================
 
 local Export = ns.RegisterModule("TeamExportDialog", {})
@@ -64,7 +64,7 @@ local function SetRowIcon(row, texture, l, r, t, b)
     row.icon:SetColor(unpack(ns.Style.COL.edge))
 end
 
--- Emplacement non possede : grise, cadenas, attaques demandees.
+-- Uncollected slot: greyed, lock, requested abilities.
 local function FillUnowned(row, u)
     local name, icon = C_PetJournal.GetPetInfoBySpeciesID(u.species)
     SetRowIcon(row, icon or "Interface\\Icons\\INV_Misc_QuestionMark")
@@ -116,7 +116,7 @@ local function FillRow(i)
         SetName(row, info.name, 230)
         row.breed:SetText(info.breed or "")
 
-        -- Bordures a la couleur de la rarete.
+        -- Borders in the rarity color.
         local q = info.rarity and ITEM_QUALITY_COLORS[info.rarity - 1]
         if q then row.icon:SetColor(q.r, q.g, q.b) end
         local abil = ns.Teams.GetSlotAbilities(i)
@@ -131,12 +131,12 @@ local function FillRow(i)
     end
 end
 
--- Meme condition que le contenu du code (HasPets ignore les non possedees).
+-- Same condition as the code content (HasPets ignores uncollected pets).
 local function HasContent()
     return ns.Teams.HasPets() or next(ns.Teams.current.unowned) ~= nil
 end
 
--- Seuls le code et l'etat du script dependent des cases.
+-- Only the code and the script state depend on the checkboxes.
 local function RefreshCode()
     local code, hasScript = "", false
     if HasContent() then

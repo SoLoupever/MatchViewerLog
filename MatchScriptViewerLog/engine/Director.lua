@@ -1,10 +1,9 @@
 local addonName, ns = ...
 
 -- ====================================================
--- ENGINE/DIRECTOR — compile le code, execute UNE action par appel
--- (RunOnce) et permet de lire la prochaine action sans l'executer
--- (PeekNext, pour l'affichage du bouton). Portage fidele de la logique
--- de tdBattlePetScript, sans l'UI d'origine.
+-- ENGINE/DIRECTOR: compiles the code, runs ONE action per call (RunOnce) and can read
+-- the next action without running it (PeekNext, for the button label). Faithful port of
+-- tdBattlePetScript's logic, without its original UI.
 -- ====================================================
 
 local E         = ns.Engine
@@ -16,7 +15,8 @@ local Stack     = E.Stack
 local Director = {}
 E.Director = Director
 
--- Execute la premiere action jouable dont la condition passe. Renvoie true si agi.
+-- Runs the first playable action whose condition passes. Returns true if something was
+-- done.
 function Director:Action(item)
     if type(item) == 'table' then
         for i, v in ipairs(item) do
@@ -33,7 +33,7 @@ function Director:Action(item)
     end
 end
 
--- Comme Action mais sans executer : renvoie la chaine de la prochaine action.
+-- Like Action but without running: returns the text of the next action.
 function Director:Peek(item)
     if type(item) == 'table' then
         for i, v in ipairs(item) do
@@ -169,14 +169,14 @@ function Director:Build(code)
     return script
 end
 
--- ---- API publique du moteur ----
+---- Public engine API ----
 
--- Compile ; renvoie compiled | nil, err.
+-- Compiles; returns compiled | nil, err.
 function E.Build(code)
     return Director:Build(code)
 end
 
--- Execute une action. A APPELER SUR CLIC MATERIEL uniquement.
+-- Runs one action. CALL ON A HARDWARE CLICK only.
 function E.RunOnce(compiled)
     if not (C_PetBattles and C_PetBattles.IsInBattle and C_PetBattles.IsInBattle()) then
         return false
@@ -187,7 +187,7 @@ function E.RunOnce(compiled)
     return ok and ran or false
 end
 
--- Chaine de la prochaine action (sans executer), ou nil.
+-- Text of the next action (without running it), or nil.
 function E.PeekNext(compiled)
     if type(compiled) ~= 'table' then return nil end
     local ok, res = pcall(function() return Director:Peek(compiled) end)

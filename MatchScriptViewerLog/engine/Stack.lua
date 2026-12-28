@@ -1,6 +1,6 @@
 local addonName, ns = ...
 
--- ENGINE/STACK — pile minimale (remplace la classe Ace de l'original).
+-- ENGINE/STACK: minimal stack (replaces the original's Ace class).
 
 ns.Engine = ns.Engine or {}
 local Stack = {}

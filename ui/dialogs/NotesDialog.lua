@@ -1,9 +1,8 @@
 local addonName, ns = ...
 
 -- ====================================================
--- NOTESDIALOG — fenetre de notes libres de l'equipe chargee. Sauvegarde
--- a la frappe dans la team (Teams.SetNotes). Suit l'equipe chargee ;
--- sans team enregistree, la saisie est desactivee.
+-- NOTESDIALOG: free notes window of the loaded team. Saved into the team as you type
+-- (Teams.SetNotes). Follows the loaded team; without a saved team, input is disabled.
 -- ====================================================
 
 local Notes = ns.RegisterModule("NotesDialog", {})
@@ -82,7 +81,7 @@ local function EnsureDlg()
         if dlg.loading then return end
         if dlg.id then ns.Teams.SetNotes(dlg.id, self:GetText()) end
     end)
-    -- Garde le curseur visible pendant la frappe.
+    -- Keeps the cursor visible while typing.
     edit:SetScript("OnCursorChanged", function(_, _, y, _, h)
         y = -y
         local top, view = scroll:GetVerticalScroll(), scroll:GetHeight()
@@ -90,7 +89,7 @@ local function EnsureDlg()
         elseif y + h > top + view then scroll:SetVerticalScroll(y + h - view) end
     end)
     scroll:SetScrollChild(edit)
-    -- Clic dans la zone vide = focus sur la saisie.
+    -- Click in the empty area = focus on the input.
     scroll:EnableMouse(true)
     scroll:SetScript("OnMouseDown", function() if edit:IsEnabled() then edit:SetFocus() end end)
     dlg.edit = edit
@@ -98,8 +97,8 @@ local function EnsureDlg()
     dlg.hint = box:CreateFontString(nil, "OVERLAY", "GameFontDisable")
     dlg.hint:SetPoint("CENTER"); dlg.hint:SetWidth(W - 80); dlg.hint:SetText(ns.L("NOTES_NO_TEAM"))
 
-    -- Une frame est visible a la creation : on la masque avant de brancher
-    -- OnShow, sinon le 1er Toggle la referme au lieu de l'ouvrir.
+    -- A frame is visible on creation: hide it before hooking OnShow, otherwise the 1st
+    -- Toggle closes it instead of opening it.
     dlg:Hide()
     dlg:SetScript("OnShow", Refresh)
     return dlg
@@ -110,7 +109,7 @@ function Notes.Toggle()
     if dlg:IsShown() then dlg:Hide() else dlg:Show(); dlg:Raise() end
 end
 
--- Suit l'equipe chargee / supprimee tant que la fenetre est ouverte.
+-- Follows the loaded / deleted team while the window is open.
 local function Follow()
     if not (dlg and dlg:IsShown()) then return end
     local id = CurrentID()

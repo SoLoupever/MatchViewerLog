@@ -1,9 +1,8 @@
 local addonName, ns = ...
 
 -- ====================================================
--- BATTLELOGWINDOW — fenetre qui s'ouvre pendant un combat enregistre :
--- journal en direct, puis proposition de conversion en script a la fin.
--- Deplacable par la barre du haut uniquement.
+-- BATTLELOGWINDOW: window that opens during a recorded battle: live log, then an offer
+-- to convert it into a script at the end. Movable by the top bar only.
 -- ====================================================
 
 ns.RegisterModule("BattleLogWindow", {})
@@ -49,7 +48,7 @@ local function Build()
     end)
     dlg.log = log
 
-    -- Zone de proposition (visible a la fin du combat).
+    -- Offer area (visible at the end of the battle).
     local ask = CreateFrame("Frame", nil, dlg)
     ask:SetPoint("BOTTOMLEFT", PAD, 8); ask:SetPoint("BOTTOMRIGHT", -PAD, 8)
     ask:SetHeight(64)
@@ -117,7 +116,7 @@ ns.On("MSVL_RECORD_END", function(s)
     dlg:Show()
 end)
 
--- Desarmer en plein combat : on ferme la fenetre du journal en direct.
+-- Disarming mid-battle: close the live log window.
 ns.On("MSVL_RECORD_STATE", function(on)
     if on or not dlg or dlg.ask:IsShown() then return end
     dlg:Hide()

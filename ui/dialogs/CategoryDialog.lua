@@ -1,9 +1,8 @@
 local addonName, ns = ...
 
 -- ====================================================
--- CATEGORYDIALOG — fenetre de creation / edition d'une categorie :
--- champ nom + palette de couleurs. Ouverte par le bouton Teams
--- (creation) ou par clic droit sur une categorie (edition).
+-- CATEGORYDIALOG: creation / edit window of a category: name field + color palette.
+-- Opened by the Teams button (creation) or by right-clicking a category (edit).
 -- ====================================================
 
 local CD = ns.RegisterModule("CategoryDialog", {})
@@ -57,9 +56,8 @@ local function Build()
     dlg.edit:SetScript("OnEnterPressed", OnAccept)
     dlg.edit:SetScript("OnEscapePressed", function() dlg:Hide() end)
 
-    -- Note affichee seulement pour les categories a nom protege (Favoris /
-    -- Aucune categorie) : le champ nom est desactive au-dessus, pas juste
-    -- silencieusement ignore au clic OK.
+    -- Note shown only for categories with a protected name (Favorites / Uncategorized):
+    -- the name field above is disabled, not just silently ignored on OK.
     dlg.lockNote = dlg:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     dlg.lockNote:SetPoint("TOPLEFT", dlg.edit, "BOTTOMLEFT", 0, -2)
     dlg.lockNote:SetText(ns.L("CATDLG_NAME_LOCKED"))
@@ -93,7 +91,7 @@ local function Build()
     return dlg
 end
 
--- id nil = creation ; id = edition.
+-- id nil = creation; id = edit.
 function CD.Open(id)
     Build()
     dlg.editID = id

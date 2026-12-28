@@ -1,11 +1,11 @@
 local addonName, ns = ...
 
 -- ====================================================
--- JOURNALFILTERDROPDOWN — le bouton Filtre natif du journal Blizzard
--- (PetJournal.FilterDropdown) est prete a la colonne gauche, a droite de la
--- recherche, tant que la fenetre MVL est visible. Il est rendu au journal
--- (parent + ancres d'origine) des que MVL se cache : le journal Blizzard
--- reste intact. Le menu et ses filtres sont ceux de Blizzard (C_PetJournal).
+-- JOURNALFILTERDROPDOWN: the native Filter button of the Blizzard journal
+-- (PetJournal.FilterDropdown) is lent to the left column, right of the search box, while
+-- the MVL window is visible. It is given back to the journal (original parent + anchors)
+-- as soon as MVL hides: the Blizzard journal stays intact. The menu and its filters are
+-- Blizzard's (C_PetJournal).
 -- ====================================================
 
 ns.RegisterModule("JournalFilterDropdown", {})
@@ -28,7 +28,7 @@ local function Adopt()
     dd:SetPoint("TOPRIGHT", left, "TOPRIGHT", -(MARGIN + 2), -11)
     dd:SetFrameLevel(left:GetFrameLevel() + 5)
 
-    -- La recherche cede la place au bouton.
+    -- The search box makes room for the button.
     local search = ns.Frame.search
     if search then
         search:SetPoint("TOPRIGHT", left, "TOPRIGHT", -(dd:GetWidth() + MARGIN + 12), -8)

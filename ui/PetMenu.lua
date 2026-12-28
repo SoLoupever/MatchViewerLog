@@ -1,9 +1,8 @@
 local addonName, ns = ...
 
 -- ====================================================
--- PETMENU — menu clic-droit sur une mascotte (gauche) : invoquer/
--- renvoyer, favori/retirer, mise en cage, renommer. Reprend la
--- logique Blizzard (memes popups renommer/cage).
+-- PETMENU: right-click menu on a pet (left): summon/dismiss, set/remove favorite, cage,
+-- rename. Follows Blizzard's logic (same rename/cage popups).
 -- ====================================================
 
 local PetMenu = ns.RegisterModule("PetMenu", {})
@@ -15,33 +14,33 @@ function PetMenu.Open(owner, petID)
     MenuUtil.CreateContextMenu(owner, function(_, root)
         root:SetTag("MVL_PET_MENU")
 
-        -- Cadeau non deballe : seule action possible (comme le Codex Blizzard).
+        -- Unwrapped gift: the only possible action (like the Blizzard Codex).
         if ns.PetUnwrap.Needs(petID) then
             root:CreateButton(UNWRAP, function() ns.PetUnwrap.Do(petID) end)
             return
         end
 
-        -- Invoquer / Renvoyer
+        -- Summon / Dismiss
         local summoned = C_PetJournal.GetSummonedPetGUID() == petID
         local b = root:CreateButton(summoned and PET_DISMISS or BATTLE_PET_SUMMON, function()
             C_PetJournal.SummonPetByGUID(petID)
         end)
         if not C_PetJournal.PetIsSummonable(petID) then b:SetEnabled(false) end
 
-        -- Renommer (popup Blizzard)
+        -- Rename (Blizzard popup)
         local rn = root:CreateButton(BATTLE_PET_RENAME, function()
             StaticPopup_Show("BATTLE_PET_RENAME", nil, nil, petID)
         end)
         rn:SetEnabled(C_PetJournal.IsJournalUnlocked())
 
-        -- Favori / retirer
+        -- Favorite / remove
         if C_PetJournal.PetIsFavorite(petID) then
             root:CreateButton(BATTLE_PET_UNFAVORITE, function() C_PetJournal.SetFavorite(petID, 0) end)
         else
             root:CreateButton(BATTLE_PET_FAVORITE, function() C_PetJournal.SetFavorite(petID, 1) end)
         end
 
-        -- Relacher (popup de confirmation Blizzard, comme le Codex).
+        -- Release (Blizzard confirmation popup, like the Codex).
         if C_PetJournal.PetCanBeReleased and C_PetJournal.PetCanBeReleased(petID) then
             local rl = root:CreateButton(BATTLE_PET_RELEASE, function()
                 StaticPopup_Show("BATTLE_PET_RELEASE",
@@ -53,7 +52,7 @@ function PetMenu.Open(owner, petID)
             rl:SetEnabled(ok)
         end
 
-        -- File d'XP (ajouter / retirer)
+        -- XP queue (add / remove)
         if ns.Teams then
             if ns.Teams.QueueHas(petID) then
                 root:CreateButton(ns.L("MENU_QUEUE_REMOVE"), function() ns.Teams.QueueRemove(petID) end)
@@ -62,7 +61,7 @@ function PetMenu.Open(owner, petID)
             end
         end
 
-        -- Mise en cage (si echangeable)
+        -- Cage (if tradable)
         if C_PetJournal.PetIsTradable(petID) then
             local text = BATTLE_PET_PUT_IN_CAGE
             local disabled = false

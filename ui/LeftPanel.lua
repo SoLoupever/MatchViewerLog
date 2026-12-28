@@ -1,26 +1,25 @@
 local addonName, ns = ...
 
 -- ====================================================
--- LEFTPANEL — colonne gauche : recherche + liste des mascottes
--- (portrait, niveau, nom, breed, icone de type). Liste defilante
--- (FauxScrollFrame) alimentee par C_PetJournal, filtree par la
--- recherche et par TypeBar (via ROSTER_REFRESH).
+-- LEFTPANEL: left column: search + pet list (portrait, level, name, breed, type icon).
+-- Scrolling list (FauxScrollFrame) fed by C_PetJournal, filtered by the search and by
+-- TypeBar (through ROSTER_REFRESH).
 -- ====================================================
 
 ns.RegisterModule("LeftPanel", {})
 
-local ROW_H = 34          -- pas de la liste (ligne + espace)
+local ROW_H = 34          -- list step (row + spacing)
 local COL = ns.Style.COL
 local rows, scroll, search = {}, nil, nil
 
--- Liste ordonnee (indices), mise en cache. Recalculee seulement quand le roster,
--- la recherche ou un filtre change (pas a chaque scroll) : tri de tout le roster.
+-- Ordered list (indices), cached. Recomputed only when the roster, the search or a
+-- filter changes (not on every scroll): the whole roster is sorted.
 local orderedCache, orderedDirty = nil, true
 
--- Construit la liste : applique les filtres (niveau ns.LevelFilter + doublons
--- ns.DupeFilter) puis trie avec ns.PetSort (ordre choisi, favoris en tete).
--- Un seul parcours du journal : les comptes de doublons se tallient dans la meme
--- passe (le filtre est applique apres coup, comptes complets connus).
+-- Builds the list: applies the filters (level ns.LevelFilter + duplicates
+-- ns.DupeFilter), then sorts with ns.PetSort (chosen order, favorites first). A single
+-- pass over the journal: duplicate counts are tallied in the same pass (the filter is
+-- applied afterwards, with complete counts).
 local function BuildOrdered()
     local total = C_PetJournal.GetNumPets() or 0
     local lf, df = ns.LevelFilter, ns.DupeFilter
@@ -60,8 +59,8 @@ local function OrderedIndices()
     return orderedCache
 end
 
--- Deux lignes si un compagnon fournit un texte : la chaine ancree sur
--- row.level (type, breed, pastille) remonte avec lui.
+-- Two lines if a companion provides text: the chain anchored on row.level (type, breed,
+-- badge) moves up with it.
 local function SetRowInfo(row, text)
     local two = text ~= nil
     if row.twoLines ~= two then
@@ -80,8 +79,8 @@ local function UpdateList()
     local num = #list
     local offset = FauxScrollFrame_GetOffset(scroll)
 
-    -- Nombre de lignes qui tiennent VRAIMENT dans la zone : evite qu'une
-    -- ligne deborde sous l'inset (sur le bouton Invoquer).
+    -- Number of rows that REALLY fit in the area: avoids a row overflowing under the
+    -- inset (over the Summon button).
     local h = scroll:GetHeight()
     local maxRows = (h and h > 0) and math.max(1, math.floor(h / ROW_H)) or #rows
     if maxRows > #rows then maxRows = #rows end
@@ -99,7 +98,7 @@ local function UpdateList()
             row.gift:SetShown(wrapped)
             row.fav:SetShown(favorite and isOwned)
             row.name:SetText(ns.Options.DisplayName(customName, name, petID, speciesID) or "")
-            -- Couleur du nom par rarete (rare bleu, inhabituel vert, etc.).
+            -- Name color by rarity (rare blue, uncommon green, etc.).
             local q
             if isOwned then
                 local _, _, _, _, rarity = C_PetJournal.GetPetStats(petID)
@@ -136,8 +135,8 @@ local function UpdateList()
     FauxScrollFrame_Update(scroll, num, maxRows, ROW_H)
 end
 
--- Amene une mascotte dans la zone visible et rafraichit (utilise quand une
--- selection vient de l'exterieur, ex: clic sur le toast Blizzard).
+-- Brings a pet into the visible area and refreshes (used when a selection comes from
+-- outside, e.g. a click on the Blizzard toast).
 function ns.MVL_RevealPet(petID)
     if not scroll or type(petID) ~= "string" then return end
     local list = OrderedIndices()
@@ -162,7 +161,7 @@ local function Build()
     if not left or scroll then return end
 
     search = ns.Widgets.MakeSearchBox(left, ns.L("SEARCH_PETS"), function(text)
-        ns.petSearchText = text   -- memorise pour restaurer apres un scan complet
+        ns.petSearchText = text   -- remembered to restore after a full scan
         C_PetJournal.SetSearchFilter(text)
     end)
     search:SetHeight(24)
@@ -170,7 +169,7 @@ local function Build()
     search:SetPoint("TOPRIGHT", -8, -8)
     ns.Frame.search = search
 
-    -- Trait de separation entre les filtres (TypeBar) et la liste.
+    -- Separator between the filters (TypeBar) and the list.
     local sep = left:CreateTexture(nil, "ARTWORK")
     sep:SetColorTexture(unpack(COL.edge))
     sep:SetPoint("TOPLEFT", 8, -88); sep:SetPoint("TOPRIGHT", -8, -88); sep:SetHeight(1)
@@ -201,17 +200,17 @@ local function Build()
         ns.Style.DecorateRoster(row)
         ns.Style.RowHighlight(row)
 
-        -- Clic gauche : selectionne. Clic droit : menu (invoquer/favori/cage/renommer).
+        -- Left click: select. Right click: menu (summon/favorite/cage/rename).
         row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         row:SetScript("OnClick", function(self, button)
             if not self.petID then
-                -- Mascotte non possedee : clic gauche epingle sa carte "espece"
-                -- (on peut alors survoler les sorts pour lire ce qu'ils font).
+                -- Uncollected pet: left click pins its "species" card (you can then
+                -- hover the abilities to read what they do).
                 if button ~= "RightButton" and self.species then ns.SetSelectedSpecies(self.species) end
                 return
             end
-            -- Une pierre/un bandage est en cours de ciblage (bouton de l'addon
-            -- OU objet du sac) : clic gauche = l'appliquer a cette mascotte.
+            -- A stone/bandage is being targeted (addon button OR bag item): left click =
+            -- apply it to this pet.
             if button ~= "RightButton" and SpellIsTargeting() and self.owned
                and C_PetJournal.SpellTargetBattlePet then
                 C_PetJournal.SpellTargetBattlePet(self.petID)
@@ -224,17 +223,17 @@ local function Build()
             end
         end)
 
-        -- Survol : carte perso (rendu 3D + infos).
+        -- Hover: custom card (3D render + info).
         row:SetScript("OnEnter", function(self)
             if self.petID and ns.PetCard then
                 ns.PetCard.ShowFor(self, self.petID)
             elseif self.species and ns.PetCard then
-                ns.PetCard.ShowForSpecies(self, self.species)   -- mascotte non possedee
+                ns.PetCard.ShowForSpecies(self, self.species)   -- uncollected pet
             end
         end)
         row:SetScript("OnLeave", function() if ns.PetCard then ns.PetCard.OnLeave() end end)
 
-        -- Glisser une mascotte vers un slot du centre.
+        -- Drag a pet to a center slot.
         row:RegisterForDrag("LeftButton")
         row:SetScript("OnDragStart", function(self)
             if self.petID and C_PetJournal.PickupPet then C_PetJournal.PickupPet(self.petID) end
@@ -244,21 +243,22 @@ local function Build()
         row.icon:SetSize(28, 28); row.icon:SetPoint("LEFT", 4, 0)
         row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
-        -- Etoile favori (meme atlas que le journal Blizzard), en badge sur le portrait.
+        -- Favorite star (same atlas as the Blizzard journal), as a badge on the
+        -- portrait.
         row.fav = row:CreateTexture(nil, "OVERLAY")
         row.fav:SetAtlas("PetJournal-FavoritesIcon")
         row.fav:SetSize(14, 14)
         row.fav:SetPoint("CENTER", row.icon, "TOPLEFT", 3, -3)
         row.fav:Hide()
 
-        -- Lueur "nouveau" (cadeau a deballer), derriere le portrait.
+        -- "New" glow (gift to unwrap), behind the portrait.
         row.gift = row:CreateTexture(nil, "BACKGROUND")
         row.gift:SetAtlas("collections-newglow")
         row.gift:SetPoint("TOPLEFT", row.icon, "TOPLEFT", -6, 6)
         row.gift:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 6, -6)
         row.gift:Hide()
 
-        -- Niveau : a droite du type (element le plus a droite de la ligne).
+        -- Level: right of the type (rightmost element of the row).
         row.level = row:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
         row.level:SetWidth(20); row.level:SetJustifyH("CENTER")
         row.level:SetPoint("RIGHT", -4, 0)
@@ -266,16 +266,16 @@ local function Build()
         row.typeIcon = row:CreateTexture(nil, "OVERLAY")
         row.typeIcon:SetSize(16, 16)
         row.typeIcon:SetPoint("RIGHT", row.level, "LEFT", -2, 0)
-        -- Icone nette : sous-region de l'atlas PetIcon-* (memes TexCoords
-        -- que la carte de mascotte Blizzard). Sans ca, tout l'atlas s'affiche.
-        row.typeIcon:SetTexCoord(0.796875, 0.4921875, 0.50390625, 0.65625)
+        -- Sharp icon: sub-region of the PetIcon-* atlas (same TexCoords as Blizzard's
+        -- pet card). Without this the whole atlas shows.
+        row.typeIcon:SetTexCoord(unpack(ns.Style.TYPE_COORDS))
 
-        -- Largeur fixe : la pastille "team" reste alignee d'une ligne a l'autre.
+        -- Fixed width: the "team" badge stays aligned from one row to the next.
         row.breed = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         row.breed:SetWidth(ns.Breed.IsAvailable() and 24 or 1); row.breed:SetJustifyH("RIGHT")
         row.breed:SetPoint("RIGHT", row.typeIcon, "LEFT", -4, 0)
 
-        -- Pastille "deja dans une team" ; relaie le survol a la ligne (PetCard).
+        -- "Already in a team" badge; relays the hover to the row (PetCard).
         row.team = ns.PetTeamBadge.Create(row, 14, "ANCHOR_LEFT",
             function() local f = row:GetScript("OnEnter"); if f then f(row) end end,
             function() local f = row:GetScript("OnLeave"); if f then f(row) end end)
@@ -283,8 +283,8 @@ local function Build()
 
         row.name = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         row.name:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
-        -- Borne a gauche de la pastille team : les noms longs sont tronques
-        -- ("...") au lieu de deborder par-dessus.
+        -- Bounded to the left of the team badge: long names are truncated ("...")
+        -- instead of overflowing on it.
         row.name:SetPoint("RIGHT", row.team, "LEFT", -3, 0)
         row.name:SetJustifyH("LEFT"); row.name:SetWordWrap(false)
 
@@ -301,11 +301,11 @@ local function Build()
     UpdateList()
 end
 
--- L'ordre/les filtres/la recherche ont change : on invalide le cache d'ordre
--- puis on rafraichit. (PET_SELECTED ne change que la surbrillance : pas d'invalidation.)
--- Coalesce : la recherche declenche PET_JOURNAL_LIST_UPDATE a chaque frappe, et un
--- changement de type declenche ROSTER_REFRESH + PET_JOURNAL_LIST_UPDATE. On regroupe
--- ces rafales en un seul re-tri complet au lieu d'un par event.
+-- The order/filters/search changed: invalidate the order cache, then refresh.
+-- (PET_SELECTED only changes the highlight: no invalidation.) Coalesced: the search
+-- fires PET_JOURNAL_LIST_UPDATE on every keystroke, and a type change fires
+-- ROSTER_REFRESH + PET_JOURNAL_LIST_UPDATE. These bursts are grouped into a single full
+-- re-sort instead of one per event.
 local invalidatePending = false
 local function Invalidate()
     if not ns.IsFrameShown() then orderedDirty = true; return end

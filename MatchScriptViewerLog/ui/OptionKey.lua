@@ -1,18 +1,16 @@
 local addonName, ns = ...
 
 -- ====================================================
--- OPTIONKEY — controle d'options (injecte dans le panneau Options de
--- MVL) pour choisir la touche qui declenche l'action du script en
--- combat. Clic = ecoute la prochaine touche pressee. Ecrit
--- ns.DB.settings.key et diffuse MSVL_KEY_CHANGED (le BattleButton se
--- rebranche). Aucun systeme parallele : on passe par le point
--- d'extension RegisterOptionControl de MVL.
+-- OPTIONKEY: options control (injected into MVL's Options panel) to choose the key that
+-- triggers the script action in battle. Click = listen for the next key pressed. Writes
+-- ns.DB.settings.key and fires MSVL_KEY_CHANGED (the BattleButton rebinds). No parallel
+-- system: it goes through MVL's RegisterOptionControl extension point.
 -- ====================================================
 
 ns.RegisterModule("OptionKey", {})
 
 local DEFAULT_KEY = "A"
--- Modificateurs seuls : on attend la vraie touche (on ne les capture pas).
+-- Modifiers alone: wait for the real key (they are not captured).
 local IGNORE = {
     LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true,
     LALT = true, RALT = true, LMETA = true, RMETA = true, UNKNOWN = true,
@@ -59,7 +57,7 @@ local function Build(parent)
     })
     keyBtn:SetPoint("TOPLEFT", lbl, "BOTTOMLEFT", 0, -4)
     keyBtn:SetPoint("RIGHT", frame, "RIGHT", -2, 0)
-    -- Etat de repos : aucune capture clavier (Echap doit fermer la fenetre).
+    -- Idle state: no keyboard capture (Escape must close the window).
     keyBtn:EnableKeyboard(false)
     keyBtn:SetPropagateKeyboardInput(true)
     keyBtn.fs = keyBtn.text
@@ -74,7 +72,7 @@ local function Build(parent)
     keyBtn:SetScript("OnKeyDown", function(self, key)
         if not listening then self:SetPropagateKeyboardInput(true); return end
         if key == "ESCAPE" then
-            -- Annule l'ecoute ET laisse Echap fermer la fenetre (propage).
+            -- Cancels listening AND lets Escape close the window (propagates).
             self:SetPropagateKeyboardInput(true)
             listening = false
             ShowKey()
@@ -82,7 +80,7 @@ local function Build(parent)
             return
         end
         if IGNORE[key] then return end
-        -- Ordre des modificateurs attendu par les liaisons WoW : ALT-CTRL-SHIFT-.
+        -- Modifier order expected by WoW bindings: ALT-CTRL-SHIFT-.
         local combo = ""
         if IsAltKeyDown() then combo = combo .. "ALT-" end
         if IsControlKeyDown() then combo = combo .. "CTRL-" end
@@ -103,7 +101,7 @@ local function Build(parent)
     return frame
 end
 
--- Enregistrement dans le panneau Options de MVL (point d'extension existant).
+-- Registers in MVL's Options panel (existing extension point).
 if ns.MVL and ns.MVL.RegisterOptionControl then
     ns.MVL.RegisterOptionControl({ build = Build, sync = ShowKey })
 end

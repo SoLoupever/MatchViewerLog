@@ -1,6 +1,6 @@
 local addonName, ns = ...
 
--- Menu clic droit d'un slot central : choix du type aleatoire.
+-- Right-click menu of a center slot: choice of the random type.
 
 local RandomMenu = ns.RegisterModule("RandomMenu", {})
 ns.RandomMenu = RandomMenu

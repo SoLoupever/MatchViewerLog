@@ -1,27 +1,24 @@
 local addonName, ns = ...
 
 -- ====================================================
--- JOURNALTAKEOVER — superpose la fenetre MatchViewerLog PAR-DESSUS le journal
--- Blizzard (approche PetMatch), sans JAMAIS masquer PetJournal ni toucher a
--- l'ouverture/fermeture du Codex.
---
--- Notre fenetre est un ENFANT de PetJournal : sa visibilite suit donc
--- AUTOMATIQUEMENT celle du Codex (onglet mascotte actif). Aucun Show/Hide
--- differe : c'est ce qui evitait naguere le flash d'une image du Codex Blizzard
--- avant l'apparition de la surcouche. Maj+P natif marche du premier coup, Echap
--- ferme le Codex normalement, et changer d'onglet cache/affiche la surcouche
--- sans effet de bord.
+-- JOURNALTAKEOVER: overlays the MatchViewerLog window ON TOP of the Blizzard journal
+-- (PetMatch approach), WITHOUT ever hiding PetJournal or touching the opening/closing of
+-- the Codex. Our window is a CHILD of PetJournal, so its visibility AUTOMATICALLY
+-- follows the Codex (pet tab active). No deferred Show/Hide: that is what used to cause
+-- one frame of the Blizzard Codex to flash before the overlay appeared. The native
+-- Shift+P works first time, Escape closes the Codex normally, and switching tabs
+-- hides/shows the overlay with no side effect.
 -- ====================================================
 
 ns.RegisterModule("JournalTakeover", {})
 
-local EXTRA_RIGHT = 160  -- la colonne teams deborde a droite du Codex
-local COVER = 6          -- recouvre le cadre recolore par un skin (Elsmere)
+local EXTRA_RIGHT = 160  -- the teams column overflows to the right of the Codex
+local COVER = 6          -- covers the frame recolored by a skin (Elsmere)
 
 local installed = false
 
--- Ancre + affiche notre fenetre une seule fois, dans un contexte sur (hors pile
--- securisee du gestionnaire de panneaux) : ensuite la visibilite suit le parent.
+-- Anchor and show our window only once, in a safe context (outside the secure stack of
+-- the panel manager): visibility then follows the parent.
 local function Install()
     if installed or not (PetJournal and CollectionsJournal) then return end
 
@@ -29,8 +26,8 @@ local function Install()
     if not f then return end
     installed = true
 
-    -- Enfant de PetJournal (visible seulement sur l'onglet mascotte), ancree sur
-    -- le cadre exterieur pour la position/taille, au-dessus du contenu Blizzard.
+    -- Child of PetJournal (visible only on the pet tab), anchored on the outer frame for
+    -- position/size, above the Blizzard content.
     f:SetParent(PetJournal)
     f:ClearAllPoints()
     f:SetPoint("TOPLEFT",     CollectionsJournal, "TOPLEFT",     -COVER, COVER)
@@ -39,8 +36,8 @@ local function Install()
     f:SetFrameLevel(CollectionsJournal:GetFrameLevel() + 600)
     f.__journalMode = true
 
-    -- Affichee une seule fois : la visibilite effective suit desormais PetJournal.
-    -- Sauf si le joueur a choisi le journal Blizzard (hook/JournalSwitch).
+    -- Shown only once: actual visibility now follows PetJournal. Unless the player chose
+    -- the Blizzard journal (hook/JournalSwitch).
     if not ns.Options.Get("blizzardJournal") then f:Show() end
 end
 

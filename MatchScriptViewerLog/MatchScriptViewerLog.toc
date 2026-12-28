@@ -20,7 +20,7 @@
 ## Category-zhCN: 宠物对战
 ## Category-zhTW: 寵物對戰
 
-## -- LOCALISATION (un fichier par langue) --
+## -- LOCALES (one file per language) --
 locales\Locales_frFR.lua
 locales\Locales_enUS.lua
 locales\Locales_deDE.lua
@@ -33,12 +33,12 @@ locales\Locales_koKR.lua
 locales\Locales_zhCN.lua
 locales\Locales_zhTW.lua
 
-## -- NOYAU --
+## -- CORE --
 core\Init.lua
 core\PublicAPI.lua
 core\Bridge.lua
 
-## -- MOTEUR DE SCRIPT (portage autonome, langage tdBattlePetScript) --
+## -- SCRIPT ENGINE (standalone port, tdBattlePetScript language) --
 engine\Util.lua
 engine\Stack.lua
 engine\BattleCache.lua
@@ -48,14 +48,14 @@ engine\Action.lua
 engine\Actions.lua
 engine\Director.lua
 
-## -- FONCTIONNALITES --
-fonctionnalite\ScriptStore.lua
-fonctionnalite\ScriptShare.lua
-fonctionnalite\ScriptRunner.lua
-fonctionnalite\BattleRecorder.lua
-fonctionnalite\Deploy.lua
+## -- FEATURES --
+features\ScriptStore.lua
+features\ScriptShare.lua
+features\ScriptRunner.lua
+features\BattleRecorder.lua
+features\Deploy.lua
 
-## -- INTERFACE --
+## -- UI --
 ui\Widgets.lua
 ui\BattleButton.lua
 ui\BattleLogWindow.lua
