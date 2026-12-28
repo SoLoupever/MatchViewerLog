@@ -1,7 +1,7 @@
 local addonName, ns = ...
 
 -- ====================================================
--- THEME — theme actif de l'interface (mvl | blizzard).
+-- THEME — theme actif de l'interface (blizzard par defaut | mvl).
 -- Resolu une seule fois (1re lecture apres DB_READY) : un changement
 -- est sauvegarde via ns.Options mais n'est applique qu'au rechargement.
 -- Les modules UI ne testent pas le theme : ils passent par ns.Style.
@@ -19,7 +19,7 @@ local active
 -- Theme sauvegarde (peut differer de l'actif tant qu'on n'a pas recharge).
 function Theme.Saved()
     local id = ns.Options.Get("theme")
-    return VALID[id] and id or "mvl"
+    return VALID[id] and id or "blizzard"
 end
 
 function Theme.Get()

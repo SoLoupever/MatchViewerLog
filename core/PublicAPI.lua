@@ -1,38 +1,27 @@
 local addonName, ns = ...
 
 -- ====================================================
--- PUBLICAPI — point d'extension unique et controle pour les
--- addons compagnons (ex: MatchScriptViewerLog). On ne recree
--- rien : on expose le bus, le registre de modules et un registre
--- de modes du panneau droit. Aucune dependance dure : MVL
--- fonctionne seul si aucun compagnon n'est present.
+-- PUBLICAPI — the supported extension point for other addons, exposed as the
+-- global `MatchViewerLog`. Documentation: docs/API.md.
+-- MatchViewerLog works on its own: nothing here is required.
 -- ====================================================
 
--- Registre des modes injectes dans la barre du panneau droit.
+-- Modes added to the right panel button bar.
 ns.rightPanelExtraModes = ns.rightPanelExtraModes or {}
 
--- Points d'extension export/import : un compagnon (ex: scripts) peut
--- ajouter/relire ses donnees dans le code d'echange d'une team, sans que
--- MVL connaisse le compagnon.
+-- A companion can add its own data to a team export code and read it back.
 ns.exportHooks = ns.exportHooks or {}
 ns.importHooks = ns.importHooks or {}
 
--- Convertisseurs de chaine (ex: code Rematch/Xufu) : un compagnon enregistre
--- fn(text) -> payload. La fenetre d'import (ui/TeamShare) les essaie quand la
--- case de conversion est cochee. MVL n'embarque aucun format etranger.
+-- Foreign string formats (Rematch / Xu-Fu...): fn(text) -> payload, and
+-- fn(text) -> list of payloads for a whole category.
 ns.stringImporters = ns.stringImporters or {}
--- Meme principe pour l'import d'une CATEGORIE entiere (plusieurs teams
--- collees a la suite) : fn(text) -> liste de payloads, ou nil.
 ns.categoryStringImporters = ns.categoryStringImporters or {}
 
--- Controles d'options injectes par un compagnon dans le panneau Options.
--- def = { build = f(parent) -> frame (hauteur definie), sync = f() (optionnel) }.
--- MVL ne connait pas le contenu : il pose le frame sous les options natives et
--- appelle sync a chaque ouverture. Meme principe que rightPanelExtraModes.
+-- Controls added under the built-in options.
 ns.optionControls = ns.optionControls or {}
 
--- Fournisseurs "cette equipe a-t-elle un script ?" (ex: MatchScriptViewerLog).
--- MVL ne connait pas le stockage du compagnon : il interroge les providers.
+-- "Does this team have a script?" providers.
 ns.teamScriptProviders = ns.teamScriptProviders or {}
 function ns.TeamHasScript(teamID)
     if not teamID then return false end
@@ -43,37 +32,82 @@ function ns.TeamHasScript(teamID)
     return false
 end
 
+-- Name of one of the player's pets, as MatchViewerLog displays it.
+local function PetName(petID)
+    if type(petID) ~= "string" then return nil end
+    local speciesID, customName, _, _, _, _, _, speciesName = C_PetJournal.GetPetInfoByPetID(petID)
+    if not speciesName then return nil end
+    return ns.Options.DisplayName(customName, speciesName, petID, speciesID)
+end
+
 local API = {
-    -- Valeur d'un slot aleatoire "pioche dans la file d'XP" (= ns.RANDOM_XP).
-    -- Expose pour que le convertisseur mappe les slots leveling Rematch dessus
-    -- sans redefinir la constante de son cote.
+    -- Raised when a function is added. Changes stay backward compatible.
+    API_VERSION = 2,
+
+    -- ---- Pet names ----
+    GetPetDisplayName = PetName,
+    -- fn(name, petID, speciesID) -> string|nil : rewrites the displayed name.
+    RegisterPetNameFormatter = function(fn) return ns.PetListExt.AddNameFormatter(fn) end,
+
+    -- ---- Pet order ----
+    GetSortModes = function()
+        local out = {}
+        for _, key in ipairs(ns.PetSort.ORDER) do
+            out[#out + 1] = { key = key, label = ns.L(ns.PetSort.LABEL[key]) }
+        end
+        for _, def in ipairs(ns.PetListExt.Sorts()) do
+            out[#out + 1] = { key = def.key, label = def.label }
+        end
+        return out
+    end,
+    GetSortMode = function() return ns.PetSort.Current() end,
+    SetSortMode = function(key) return ns.PetSort.Set(key) end,
+    -- Pets of the Pet Journal (with its current filters), in MatchViewerLog
+    -- order. `mode` is optional and does not change the player's setting.
+    GetSortedPets = function(mode)
+        if mode and not ns.PetSort.IsValid(mode) then return nil end
+        mode = mode or ns.PetSort.Current()
+        local ext = ns.PetListExt.GetSort(mode)
+        local list = {}
+        for i = 1, (C_PetJournal.GetNumPets() or 0) do
+            list[#list + 1] = ns.PetSort.Entry(i, mode, ext)
+        end
+        ns.PetSort.Apply(list, mode)
+        local out = {}
+        for k, e in ipairs(list) do
+            out[k] = { petID = e.petID, speciesID = e.species, name = e.displayName,
+                       level = e.level, owned = e.owned and true or false, favorite = e.fav }
+        end
+        return out
+    end,
+    GetSelectedPet = function() return ns.selectedPetID end,
+
+    -- Value of a random slot that picks from the XP queue.
     RANDOM_XP = ns.RANDOM_XP,
 
-    -- Bus interne (memes fonctions que le noyau, pas un doublon).
+    -- ---- Events ----
+    -- Internal event bus (see docs/API.md for the event names).
     On               = function(evt, fn) return ns.On(evt, fn) end,
     Fire             = function(evt, ...) return ns.Fire(evt, ...) end,
     RegisterWowEvent = function(evt, fn, visibleOnly) return ns.RegisterWowEvent(evt, fn, visibleOnly) end,
     RegisterModule   = function(name, tbl) return ns.RegisterModule(name, tbl) end,
 
-    -- Acces lecture aux donnees d'equipes (le compagnon ne stocke pas ici).
+    -- ---- Teams (read access) ----
     GetDB          = function() return ns.DB end,
     GetTeams       = function() return ns.DB and ns.DB.teams end,
     GetTeam        = function(id) return ns.DB and ns.DB.teams and ns.DB.teams[id] end,
     GetCurrentTeam = function() return ns.Teams and ns.Teams.current end,
-    -- File d'XP (mascottes a monter) : pour les slots aleatoires "XP".
+    -- XP queue: pets still to be leveled.
     GetLevelingQueuePets = function() return ns.Teams and ns.Teams.QueuePets() end,
-    -- Choix du slot "XP" selon l'option xpPick (used = {petID=true} deja places).
-    -- Source unique : le compagnon deploie exactement ce que cette fonction rend.
+    -- Pet picked for an "XP" slot (used = {[petID]=true} already placed).
     PickLevelingPet = function(used)
         return ns.Teams and ns.Teams.PickLevelingPet(used)
     end,
-    -- Meilleure mascotte possedee pour un slot "aleatoire par type" (niveau
-    -- puis rarete). Source unique partagee avec l'apercu du panneau central.
+    -- Best owned pet for a "random by type" slot.
     PickRandomPetOfType = function(typeIndex, excluded, level, breeds)
         return ns.Teams and ns.Teams.PickRandomOfType(typeIndex, excluded, level, breeds)
     end,
-    -- Pet effectif par slot (fixes + aleatoires resolus, memoise). Source
-    -- unique du deploiement : loadout MVL et compagnon posent les memes pets.
+    -- Pet actually deployed in each of the 3 slots (random slots resolved).
     ResolveSlots = function(src)
         return ns.Teams and ns.Teams.ResolveSlots(src)
     end,
@@ -82,78 +116,67 @@ local API = {
         if t and ns.Teams then ns.Teams.Load(t) end
     end,
 
-    -- Ajoute un mode a droite des modes de base (Teams/Cibles/File).
-    -- def = { key, label, color = {r,g,b}, onShow = f(panel), onHide = f(panel) }
+    -- ---- User interface ----
+    -- def = { key, label, col = {r,g,b}, custom = true, onShow(panel), onHide(panel) }
     RegisterRightPanelMode = function(def)
         if type(def) ~= "table" or not def.key then return end
         for _, m in ipairs(ns.rightPanelExtraModes) do
-            if m.key == def.key then return end -- deja enregistre
+            if m.key == def.key then return end -- already registered
         end
         ns.rightPanelExtraModes[#ns.rightPanelExtraModes + 1] = def
         if ns.Fire then ns.Fire("MVL_RIGHTMODES_CHANGED") end
     end,
 
-    -- Liste de mascottes : texte sous le nom, fn(petID, speciesID) -> string|nil.
+    -- Text shown under the pet name: fn(petID, speciesID) -> string|nil.
     RegisterPetInfoProvider = function(fn) return ns.PetListExt.AddInfoProvider(fn) end,
-    -- Tri supplementaire (menu Options), valeur la plus haute d'abord.
-    -- def = { key, label, value = f(petID, speciesID) -> number }.
+    -- Extra order, highest value first: def = { key, label, value = fn(petID, speciesID) }.
     RegisterPetSort = function(def) return ns.PetListExt.AddSort(def) end,
-    -- Les donnees du compagnon ont change : re-tri et re-affichage.
+    -- Call when your data changed: the list is sorted and drawn again.
     RefreshPetList = function() ns.PetListExt.Refresh() end,
 
-    -- Ajoute un controle dans le panneau Options (sous les options natives).
-    -- def = { build = f(parent) -> frame, sync = f() }. Le compagnon fournit
-    -- ses propres strings : MVL n'embarque aucun libelle du compagnon.
+    -- def = { build = fn(parent) -> frame, sync = fn() }
     RegisterOptionControl = function(def)
         if type(def) ~= "table" or type(def.build) ~= "function" then return end
         ns.optionControls[#ns.optionControls + 1] = def
         if ns.Fire then ns.Fire("MVL_OPTIONCTRLS_CHANGED") end
     end,
 
-    -- Export : fn(payload, teamID) enrichit la table exportee (ex: script).
+    -- ---- Team codes ----
+    -- fn(payload, teamID) adds data to an exported team.
     RegisterExportHook = function(fn)
         if type(fn) == "function" then ns.exportHooks[#ns.exportHooks + 1] = fn end
     end,
-    -- Import : fn(payload, newTeamID) relit ses donnees apres creation.
+    -- fn(payload, newTeamID) reads it back after the team is created.
     RegisterImportHook = function(fn)
         if type(fn) == "function" then ns.importHooks[#ns.importHooks + 1] = fn end
     end,
 
-    -- Un compagnon declare pouvoir dire si une team a un script : fn(teamID)->bool.
+    -- fn(teamID) -> true if your addon has a script for this team.
     RegisterTeamScriptProvider = function(fn)
         if type(fn) == "function" then ns.teamScriptProviders[#ns.teamScriptProviders + 1] = fn end
     end,
-    -- Le compagnon demande a MVL de rafraichir l'affichage des teams
-    -- (ex: apres modification d'un script) sans coupler leurs internes.
+    -- Redraw the team list.
     NotifyTeamsVisualChanged = function() if ns.Fire then ns.Fire("TEAMS_CHANGED") end end,
 
-    -- Restyle une barre de defilement (Faux/UIPanel) facon MVL : le compagnon
-    -- reutilise le meme skin fin bleu clair que les panneaux natifs.
+    -- Widgets styled with the active theme.
     SkinScrollBar = function(scroll) if ns.ScrollSkin then ns.ScrollSkin.Apply(scroll) end end,
 
-    -- Bouton / selecteur au theme actif (MVL ou Blizzard) : le compagnon
-    -- reutilise les fabriques de ns.Style, sans bouton maison.
-    -- spec : bg, border, text, hover, activeBg, activeBorder, name, small.
     Button = function(parent, label, w, h, spec) return ns.Style.Button(parent, label, w, h, spec) end,
     Picker = function(parent) return ns.Style.Picker(parent) end,
 
-    -- Traduction MVL (repli ; le compagnon a ses propres locales).
+    -- MatchViewerLog translation of a key.
     L = function(key) return ns.L(key) end,
 
-    -- ---- Points d'entree pour le convertisseur (MatchViewerLog_Converter) ----
-    -- L'import ecrit dans MatchViewerLogDB via GetDB() ; ces helpers evitent
-    -- au convertisseur de toucher les internes (ns.Teams / ns.Cats / Const).
+    -- ---- Helpers for importers (MatchViewerLog_Converter) ----
     QueueImport               = function(ids) return (ns.Teams and ns.Teams.QueueImport(ids)) or 0 end,
     GetDefaultCategories      = function() return (ns.Cats and ns.Cats.Defaults()) or {} end,
     EnsureCategoriesIntegrity = function() if ns.Cats and ns.Cats.EnsureIntegrity then ns.Cats.EnsureIntegrity() end end,
     GetBreedName              = function(breedID) return ns.BREED_NAMES and ns.BREED_NAMES[breedID] end,
-    -- Enregistre un convertisseur de chaine fn(text) -> payload (utilise par
-    -- la fenetre d'import).
+    -- fn(text) -> payload
     RegisterStringImporter    = function(fn)
         if type(fn) == "function" then ns.stringImporters[#ns.stringImporters + 1] = fn end
     end,
-    -- Enregistre un convertisseur de chaine "categorie" fn(text) -> {payload,...}
-    -- (mode "Importer une categorie").
+    -- fn(text) -> {payload, ...}
     RegisterCategoryStringImporter = function(fn)
         if type(fn) == "function" then ns.categoryStringImporters[#ns.categoryStringImporters + 1] = fn end
     end,

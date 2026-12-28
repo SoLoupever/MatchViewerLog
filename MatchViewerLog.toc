@@ -57,6 +57,7 @@ fonctionnalite\PetUnwrap.lua
 fonctionnalite\TeamShare.lua
 fonctionnalite\ImportDetect.lua
 fonctionnalite\PetListExt.lua
+fonctionnalite\PetSort.lua
 fonctionnalite\Options.lua
 fonctionnalite\Theme.lua
 fonctionnalite\JournalFilters.lua

@@ -110,6 +110,44 @@ local function TryTemplate(kind, parent, template, name)
 end
 Style.TryTemplate = TryTemplate
 
+-- Keeps a button label inside the button: smaller text first (down to 75 %),
+-- then "..." with the full label in a tooltip.
+local function FitLabel(b)
+    local fs = b.text
+    local w = b:GetWidth()
+    if not (fs and w and w > 12) then return end
+    if #(fs:GetText() or "") <= 2 then return end   -- "X", "1": nothing to fit
+    fs:SetWordWrap(false)
+    fs:SetWidth(0)
+    if fs.SetTextScale then fs:SetTextScale(1) end
+    local need = fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth() or fs:GetStringWidth()
+    local room = w - 10
+    if need <= room then return end
+    if fs.SetTextScale then fs:SetTextScale(math.max(0.75, room / need)) end
+    fs:SetWidth(room)
+end
+
+local function AutoFit(b)
+    if not b.text then return b end
+    b:HookScript("OnSizeChanged", FitLabel)
+    b:HookScript("OnShow", FitLabel)
+    local setText = b.SetText
+    b.SetText = function(self, t) setText(self, t); FitLabel(self) end
+    b:HookScript("OnEnter", function(self)
+        if self.text:IsTruncated() and GameTooltip:GetOwner() ~= self then
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:SetText(self.text:GetText())
+            GameTooltip:Show()
+            self.fitTip = true
+        end
+    end)
+    b:HookScript("OnLeave", function(self)
+        if self.fitTip then self.fitTip = nil; GameTooltip:Hide() end
+    end)
+    FitLabel(b)
+    return b
+end
+
 -- Bouton Blizzard (UIPanelButtonTemplate). Memes methodes que le bouton plat.
 local function BlizzButton(parent, label, w, h, spec)
     local b = TryTemplate("Button", parent, "UIPanelButtonTemplate", spec and spec.name)
@@ -128,7 +166,7 @@ local function BlizzButton(parent, label, w, h, spec)
         if on then self:LockHighlight() else self:UnlockHighlight() end
         self:SetButtonState(on and "PUSHED" or "NORMAL", on and true or false)
     end
-    return b
+    return AutoFit(b)
 end
 
 -- Bouton plat. spec : bg, border, text, hover, activeBg, activeBorder,
@@ -172,7 +210,7 @@ function Style.Button(parent, label, w, h, spec)
     b:HookScript("OnEnter", function(self) self.hovered = true; self:Paint() end)
     b:HookScript("OnLeave", function(self) self.hovered = false; self:Paint() end)
     b:Paint()
-    return b
+    return AutoFit(b)
 end
 
 -- Selecteur deroulant : bouton + libelle b.fs + fleche. Le menu est gere par l'appelant.

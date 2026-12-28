@@ -18,53 +18,18 @@ local rows, scroll, search = {}, nil, nil
 local orderedCache, orderedDirty = nil, true
 
 -- Construit la liste : applique les filtres (niveau ns.LevelFilter + doublons
--- ns.DupeFilter) puis trie : FAVORIES d'abord, ensuite par niveau DECROISSANT
--- (25 -> 0) puis nom. Les non-possedees (sans niveau) comptent comme 0.
+-- ns.DupeFilter) puis trie avec ns.PetSort (ordre choisi, favoris en tete).
 -- Un seul parcours du journal : les comptes de doublons se tallient dans la meme
 -- passe (le filtre est applique apres coup, comptes complets connus).
--- Comparateur selon l'ordre choisi (ns.Options). Cadeaux a deballer en tout
--- premier, puis favoris toujours en tete ;
--- si nonBattleLast, les non-combattantes passent apres tout le reste.
-local function MakeComparator(sortMode, nbLast, ext)
-    return function(a, b)
-        if a.wrapped ~= b.wrapped then return a.wrapped end
-        if nbLast and a.canBattle ~= b.canBattle then return a.canBattle end
-        if a.fav ~= b.fav then return a.fav end
-        if ext then
-            if a.value ~= b.value then return a.value > b.value end
-            return a.name < b.name
-        elseif sortMode == "name" then
-            return a.name < b.name
-        elseif sortMode == "rarity_name" then
-            if a.rarity ~= b.rarity then return a.rarity > b.rarity end
-            return a.name < b.name
-        elseif sortMode == "level_rarity_name" then
-            if a.level ~= b.level then return a.level > b.level end
-            if a.rarity ~= b.rarity then return a.rarity > b.rarity end
-            return a.name < b.name
-        else -- level_name (defaut)
-            if a.level ~= b.level then return a.level > b.level end
-            return a.name < b.name
-        end
-    end
-end
-
 local function BuildOrdered()
     local total = C_PetJournal.GetNumPets() or 0
     local lf, df = ns.LevelFilter, ns.DupeFilter
-    local sortMode = (ns.Options and ns.Options.Get("sort")) or "level_name"
-    local nbLast = (ns.Options and ns.Options.Get("nonBattleLast")) or false
-    -- Rarete lue seulement si l'ordre choisi en depend (evite un GetPetStats
-    -- par mascotte quand ce n'est pas necessaire).
-    local needRarity = (sortMode == "rarity_name" or sortMode == "level_rarity_name")
-    local dupe = df and {} or nil
+    local sortMode = ns.PetSort.Current()
     local ext = ns.PetListExt.GetSort(sortMode)
+    local dupe = df and {} or nil
     local list = {}
     for i = 1, total do
-        -- Retours 1..15 de GetPetInfoByIndex : canBattle est le 15e (comme le
-        -- journal Blizzard). name = 8e ; icone/type/... ignores jusqu'a canBattle.
-        local petID, speciesID, isOwned, _, level, favorite, _, name, _, _, _, _, _, _, canBattle =
-            C_PetJournal.GetPetInfoByIndex(i)
+        local _, speciesID, isOwned, _, level = C_PetJournal.GetPetInfoByIndex(i)
         if df and isOwned and speciesID then dupe[speciesID] = (dupe[speciesID] or 0) + 1 end
         local ok = true
         if lf then
@@ -72,22 +37,7 @@ local function BuildOrdered()
             elseif lf == "max" then ok = level >= ns.MAX_PET_LEVEL
             else ok = level < ns.MAX_PET_LEVEL end
         end
-        if ok then
-            local rarity = 0
-            if needRarity and isOwned and petID then
-                rarity = select(5, C_PetJournal.GetPetStats(petID)) or 0
-            end
-            local value
-            if ext then
-                local okv, v = pcall(ext.value, petID, speciesID)
-                value = (okv and type(v) == "number" and v == v) and v or -math.huge
-            end
-            list[#list + 1] = { value = value, idx = i, species = speciesID, owned = isOwned,
-                level = level or 0, name = name or "", rarity = rarity,
-                fav = (favorite and isOwned) and true or false,
-                wrapped = (isOwned and petID and ns.PetUnwrap.Needs(petID)) and true or false,
-                canBattle = canBattle and true or false }
-        end
+        if ok then list[#list + 1] = ns.PetSort.Entry(i, sortMode, ext) end
     end
     if df then
         local kept = {}
@@ -96,7 +46,7 @@ local function BuildOrdered()
         end
         list = kept
     end
-    table.sort(list, MakeComparator(sortMode, nbLast, ext))
+    ns.PetSort.Apply(list, sortMode)
     local out = {}
     for k, v in ipairs(list) do out[k] = v.idx end
     return out
@@ -148,7 +98,7 @@ local function UpdateList()
             row.icon:SetDesaturated(not isOwned)
             row.gift:SetShown(wrapped)
             row.fav:SetShown(favorite and isOwned)
-            row.name:SetText(ns.Options.DisplayName(customName, name) or "")
+            row.name:SetText(ns.Options.DisplayName(customName, name, petID, speciesID) or "")
             -- Couleur du nom par rarete (rare bleu, inhabituel vert, etc.).
             local q
             if isOwned then
@@ -322,7 +272,7 @@ local function Build()
 
         -- Largeur fixe : la pastille "team" reste alignee d'une ligne a l'autre.
         row.breed = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        row.breed:SetWidth(24); row.breed:SetJustifyH("RIGHT")
+        row.breed:SetWidth(ns.Breed.IsAvailable() and 24 or 1); row.breed:SetJustifyH("RIGHT")
         row.breed:SetPoint("RIGHT", row.typeIcon, "LEFT", -4, 0)
 
         -- Pastille "deja dans une team" ; relaie le survol a la ligne (PetCard).

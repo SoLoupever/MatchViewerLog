@@ -15,7 +15,7 @@ local addonName, ns = ...
 
 ns.RegisterModule("JournalTakeover", {})
 
-local EXTRA_RIGHT = 90   -- la colonne teams deborde a droite du Codex
+local EXTRA_RIGHT = 160  -- la colonne teams deborde a droite du Codex
 local COVER = 6          -- recouvre le cadre recolore par un skin (Elsmere)
 
 local installed = false

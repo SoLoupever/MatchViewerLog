@@ -10,7 +10,8 @@ local Ext = ns.RegisterModule("PetListExt", {})
 ns.PetListExt = Ext
 
 local providers, sorts, byKey = {}, {}, {}
-local RESERVED = { level_name = true, level_rarity_name = true, rarity_name = true, name = true }
+local RESERVED = { level_name = true, level_rarity_name = true, rarity_name = true, name = true,
+    type_name = true }
 
 local function Changed() ns.Fire("PET_LIST_EXT_CHANGED") end
 Ext.Refresh = Changed
@@ -47,4 +48,22 @@ function Ext.GetInfo(petID, speciesID)
         end
     end
     return out
+end
+
+-- Name formatters: fn(name, petID, speciesID) -> string|nil, applied in order.
+local formatters = {}
+
+function Ext.AddNameFormatter(fn)
+    if type(fn) ~= "function" then return false end
+    formatters[#formatters + 1] = fn
+    Changed()
+    return true
+end
+
+function Ext.FormatName(name, petID, speciesID)
+    for i = 1, #formatters do
+        local ok, text = pcall(formatters[i], name, petID, speciesID)
+        if ok and type(text) == "string" and text ~= "" then name = text end
+    end
+    return name
 end

@@ -583,7 +583,7 @@ local function Build()
     box.counter:SetPoint("RIGHT", box.next, "LEFT", 0, 0); box.counter:Hide()
     box.prev = MakeArrow("Prev", "CENTER_PREV_TEAM", -1)
     box.prev:SetPoint("RIGHT", box.counter, "LEFT", 0, 0)
-    box.loadBtn = ns.Style.Button(box, ns.L("CENTER_DEPLOY"), 64, 18, {
+    box.loadBtn = ns.Style.Button(box, ns.L("CENTER_DEPLOY"), 84, 18, {
         bg = COL.card, border = COL.border, text = COL.gold,
     })
     box.loadBtn:SetPoint("BOTTOMRIGHT", -6, 5)

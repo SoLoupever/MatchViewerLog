@@ -47,6 +47,7 @@ ns._locales.esMX = {
     OPT_SORT_LEVEL_RARITY = "Nivel y rareza",
     OPT_SORT_RARITY       = "Solo rareza",
     OPT_SORT_NAME         = "Nombre (A-Z)",
+    OPT_SORT_TYPE         = "Tipo y nombre",
     OPT_NONBATTLE_LAST    = "Mascotas no combatientes al final",
     OPT_XP_LABEL          = "Espacio de XP aleatorio:",
     OPT_XP_CLOSEST25      = "La más cercana a 25",
@@ -141,6 +142,7 @@ ns._locales.esMX = {
     IMPORT_OK            = "Equipo importado.",
     IMPORT_MISSING       = "Equipo importado (%d mascota(s) que no tienes).",
     IMPORT_BAD_CODE      = "Código no válido.",
+    IMPORT_NEED_CONVERTER = "Activa el addon MatchViewerLog_Converter para importar códigos Xu-Fu / Rematch.",
 
     EXPORT_CAT_TITLE        = "Exportar categoría",
     EXPORT_CAT_NO_TEAMS     = "Esta categoría no tiene ningún equipo.",

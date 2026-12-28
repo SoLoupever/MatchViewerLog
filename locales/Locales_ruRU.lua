@@ -47,6 +47,7 @@ ns._locales.ruRU = {
     OPT_SORT_LEVEL_RARITY = "Уровень, затем редкость",
     OPT_SORT_RARITY       = "Только редкость",
     OPT_SORT_NAME         = "Имя (А-Я)",
+    OPT_SORT_TYPE         = "По типу и имени",
     OPT_NONBATTLE_LAST    = "Небоевые питомцы в конце",
     OPT_XP_LABEL          = "Случайный слот опыта:",
     OPT_XP_CLOSEST25      = "Ближайший к 25",
@@ -141,6 +142,7 @@ ns._locales.ruRU = {
     IMPORT_OK            = "Команда импортирована.",
     IMPORT_MISSING       = "Команда импортирована (питомцев, которых у вас нет: %d).",
     IMPORT_BAD_CODE      = "Неверный код.",
+    IMPORT_NEED_CONVERTER = "Чтобы импортировать коды Xu-Fu / Rematch, включите аддон MatchViewerLog_Converter.",
 
     EXPORT_CAT_TITLE        = "Экспорт категории",
     EXPORT_CAT_NO_TEAMS     = "В этой категории нет команд.",

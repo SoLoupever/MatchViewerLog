@@ -30,6 +30,8 @@ local function ShowDetected()
         color, msg = "ffd200", ns.L("IMPORT_DETECT_IS_CAT")
     elseif kind == "isTeam" then
         color, msg = "ffd200", ns.L("IMPORT_DETECT_IS_TEAM")
+    elseif kind == "needConverter" then
+        color, msg = "ff6060", ns.L("IMPORT_NEED_CONVERTER")
     else
         color, msg = "ff6060", ns.L("IMPORT_BAD_CODE")
     end
@@ -90,7 +92,7 @@ local function EnsureDlg()
     -- Format detecte du code colle (modes import).
     dlg.detectFS = dlg:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     dlg.detectFS:SetPoint("TOPLEFT", 16, -105); dlg.detectFS:SetPoint("RIGHT", dlg, "RIGHT", -16, 0)
-    dlg.detectFS:SetJustifyH("LEFT"); dlg.detectFS:SetWordWrap(false)
+    dlg.detectFS:SetJustifyH("LEFT"); dlg.detectFS:SetWordWrap(true); dlg.detectFS:SetMaxLines(2)
 
     -- Case "breed" (mode exportCat) : inclure le breed exact des mascottes dans
     -- le code (l'import chez le destinataire devient strict sur le breed) ou
@@ -252,7 +254,7 @@ function TeamShare.OpenImport(categoryID)
     dlg.action:SetScript("OnClick", function()
         local text = dlg.edit:GetText()
         local kind, payload = ns.ImportDetect.Team(text)
-        if kind == "isCategory" then ShowDetected(); return end
+        if kind == "isCategory" or kind == "needConverter" then ShowDetected(); return end
         dlg.detectFS:SetText("")
         if not payload then
             dlg.scriptFS:SetText("|cffff6060" .. ns.L("IMPORT_BAD_CODE") .. "|r")
@@ -330,7 +332,7 @@ function TeamShare.OpenImportCategory(existingCategoryID)
     dlg.action:SetScript("OnClick", function()
         local text = dlg.edit:GetText()
         local kind, data = ns.ImportDetect.Category(text)
-        if kind == "isTeam" then ShowDetected(); return end
+        if kind == "isTeam" or kind == "needConverter" then ShowDetected(); return end
         dlg.detectFS:SetText("")
         local typed = (dlg.catNameEdit:GetText() or ""):trim()
         local catPayload

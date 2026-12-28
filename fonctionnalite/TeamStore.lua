@@ -99,7 +99,7 @@ function Teams.GetPetDisplay(petID)
     if not name then return nil end
     local health, maxHealth, _, _, rarity = C_PetJournal.GetPetStats(petID)
     return {
-        name      = ns.Options and ns.Options.DisplayName(customName, name) or customName or name,
+        name      = ns.Options and ns.Options.DisplayName(customName, name, petID, speciesID) or customName or name,
         icon      = icon,
         level     = level,
         petType   = petType,

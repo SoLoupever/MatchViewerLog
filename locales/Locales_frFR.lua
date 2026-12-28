@@ -47,6 +47,7 @@ ns._locales.frFR = {
     OPT_SORT_LEVEL_RARITY = "Niveau puis rarete",
     OPT_SORT_RARITY       = "Rarete seule",
     OPT_SORT_NAME         = "Nom (A-Z)",
+    OPT_SORT_TYPE         = "Type puis nom",
     OPT_NONBATTLE_LAST    = "Mascottes non-combattantes en dernier",
     OPT_XP_LABEL          = "Slot aleatoire XP :",
     OPT_XP_CLOSEST25      = "La plus proche de 25",
@@ -141,6 +142,7 @@ ns._locales.frFR = {
     IMPORT_OK            = "Equipe importee.",
     IMPORT_MISSING       = "Equipe importee (%d mascotte(s) non possedee(s)).",
     IMPORT_BAD_CODE      = "Code invalide.",
+    IMPORT_NEED_CONVERTER = "Active l'addon MatchViewerLog_Converter pour importer les codes Xu-Fu / Rematch.",
 
     EXPORT_CAT_TITLE        = "Exporter la categorie",
     EXPORT_CAT_NO_TEAMS     = "Cette categorie ne contient aucune equipe.",

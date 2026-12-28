@@ -15,6 +15,7 @@ ns.Options = Options
 --   level_rarity_name favoris -> niveau desc -> rarete desc -> nom
 --   rarity_name       favoris -> rarete desc -> nom
 --   name              favoris -> nom
+--   type_name         favoris -> type -> nom
 -- nonBattleLast : mascottes non-combattantes reléguées tout en bas.
 -- xpPick : choix du slot aleatoire "XP" (file d'XP).
 --   closest25       la plus proche de 25 (defaut actuel)
@@ -23,9 +24,9 @@ ns.Options = Options
 --   lowest          plus bas niveau d'abord
 -- baseName : afficher les mascottes renommees avec leur nom de base
 --   (le nom personnalise est ignore dans les listes).
--- theme : "mvl" (defaut actuel) | "blizzard" ; applique au rechargement (ns.Theme).
+-- theme : "blizzard" (defaut) | "mvl" ; applique au rechargement (ns.Theme).
 -- blizzardJournal : true = journal Blizzard par defaut au lieu de MVL (hook/JournalSwitch).
-local DEFAULTS = { sort = "level_name", nonBattleLast = false, xpPick = "closest25", baseName = false, theme = "mvl",
+local DEFAULTS = { sort = "level_name", nonBattleLast = false, xpPick = "closest25", baseName = false, theme = "blizzard",
     blizzardJournal = false }
 
 function Options.Get(key)
@@ -48,8 +49,11 @@ end
 
 -- Nom a afficher pour une mascotte : nom de base si l'option est active,
 -- sinon le nom personnalise (repli sur le nom de base). Point unique pour
--- que toutes les listes restent coherentes.
-function Options.DisplayName(customName, baseName)
-    if Options.Get("baseName") then return baseName or customName end
-    return customName or baseName
+-- que toutes les listes restent coherentes. Un compagnon peut reecrire ce nom
+-- (API RegisterPetNameFormatter).
+function Options.DisplayName(customName, baseName, petID, speciesID)
+    local name
+    if Options.Get("baseName") then name = baseName or customName
+    else name = customName or baseName end
+    return ns.PetListExt.FormatName(name, petID, speciesID)
 end

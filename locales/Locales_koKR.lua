@@ -49,6 +49,7 @@ ns._locales.koKR = {
     OPT_SORT_LEVEL_RARITY = "레벨 후 희귀도",
     OPT_SORT_RARITY       = "희귀도만",
     OPT_SORT_NAME         = "이름 (가나다순)",
+    OPT_SORT_TYPE         = "유형 후 이름",
     OPT_NONBATTLE_LAST    = "비전투 애완동물 맨 뒤로",
     OPT_XP_LABEL          = "무작위 경험치 슬롯:",
     OPT_XP_CLOSEST25      = "25레벨에 가장 가까운 순",
@@ -143,6 +144,7 @@ ns._locales.koKR = {
     IMPORT_OK            = "팀을 가져왔습니다.",
     IMPORT_MISSING       = "팀을 가져왔습니다 (보유하지 않은 애완동물 %d마리).",
     IMPORT_BAD_CODE      = "잘못된 코드입니다.",
+    IMPORT_NEED_CONVERTER = "Xu-Fu / Rematch 코드를 가져오려면 MatchViewerLog_Converter 애드온을 활성화하세요.",
 
     EXPORT_CAT_TITLE        = "카테고리 내보내기",
     EXPORT_CAT_NO_TEAMS     = "이 카테고리에는 팀이 없습니다.",

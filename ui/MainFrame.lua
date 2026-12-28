@@ -10,7 +10,9 @@ local addonName, ns = ...
 
 ns.RegisterModule("MainFrame", {})
 
-local WIDTH, HEIGHT = 886, 560
+local WIDTH, HEIGHT = 956, 560
+-- Left and center columns are wide enough for most pet names.
+local LEFT_W, CENTER_W = 324, 266
 local frame
 
 ns.Frame = ns.Frame or {}
@@ -123,12 +125,12 @@ local function Build()
     local left = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
     left:SetPoint("TOPLEFT", 10, -52)
     left:SetPoint("BOTTOMLEFT", 10, 34)
-    left:SetWidth(284)
+    left:SetWidth(LEFT_W)
 
     local center = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
     center:SetPoint("TOPLEFT", left, "TOPRIGHT", 6, 0)
     center:SetPoint("BOTTOMLEFT", left, "BOTTOMRIGHT", 6, 0)
-    center:SetWidth(236)
+    center:SetWidth(CENTER_W)
 
     local right = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
     right:SetPoint("TOPLEFT", center, "TOPRIGHT", 6, 0)

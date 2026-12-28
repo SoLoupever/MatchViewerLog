@@ -119,7 +119,7 @@ local function SetRow(row, item)
     elseif item.type == "pet" then
         row.arrow:Hide(); row.count:Hide()
         local pid = item.petID
-        local _, customName, level, _, _, _, _, name, icon, petType = C_PetJournal.GetPetInfoByPetID(pid)
+        local speciesID, customName, level, _, _, _, _, name, icon, petType = C_PetJournal.GetPetInfoByPetID(pid)
         row.petIcon:SetTexture(icon); row.petIcon:Show()
         row.petLevel:SetText(level and ("|cffffd200" .. level .. "|r") or "")
         local _, _, _, _, rarity = C_PetJournal.GetPetStats(pid)
@@ -127,7 +127,7 @@ local function SetRow(row, item)
         row.name:SetPoint("LEFT", row.petIcon, "RIGHT", 6, 0)
         -- Borne a gauche du breed (et non du type) : le nom ne deborde plus dessus.
         row.name:SetPoint("RIGHT", row.petBreed, "LEFT", -4, 0)
-        row.name:SetText((ns.Options and ns.Options.DisplayName(customName, name)) or customName or name or "")
+        row.name:SetText((ns.Options and ns.Options.DisplayName(customName, name, pid, speciesID)) or customName or name or "")
         if q then row.name:SetTextColor(q.r, q.g, q.b) else row.name:SetTextColor(0.9, 0.9, 0.9) end
         local typeTex = ns.TypeIcon(petType)
         if typeTex then

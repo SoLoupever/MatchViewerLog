@@ -23,7 +23,7 @@ local function ScanForOwned(speciesID, breedStr)
     local num = C_PetJournal.GetNumPets() or 0
     for i = 1, num do
         local pid, sp, isOwned, _, level = C_PetJournal.GetPetInfoByIndex(i)
-        if isOwned and sp == speciesID and pid and (not wantBreed or ns.Breed.GetForPetID(pid) == breedStr) then
+        if isOwned and sp == speciesID and pid and (not wantBreed or ns.Breed.GetKey(pid) == breedStr) then
             local _, _, _, _, rarity = C_PetJournal.GetPetStats(pid)
             local score = (rarity or 0) * 100 + (level or 0)
             if not bestScore or score > bestScore then best, bestScore = pid, score end

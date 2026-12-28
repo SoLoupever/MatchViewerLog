@@ -183,7 +183,8 @@ local function Build()
     -- encadrent la rangee des types ; le filtre doublons suit, tous combinables.
     local n = ns.NUM_PET_TYPES
     local cols = n + 3
-    local size = math.floor((W - (cols - 1) * gap) / cols)
+    local size = math.min(19, math.floor((W - (cols - 1) * gap) / cols))
+    gap = (W - cols * size) / (cols - 1)
     MakeLevel("max", "25", ns.L("LEVELFILTER_MAX"), 0, size)
     for i = 1, n do MakeType(i, i * (size + gap), size) end
     MakeLevel("notmax", "1", ns.L("LEVELFILTER_NOTMAX"), (n + 1) * (size + gap), size)

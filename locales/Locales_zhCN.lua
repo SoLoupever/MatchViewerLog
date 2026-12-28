@@ -49,6 +49,7 @@ ns._locales.zhCN = {
     OPT_SORT_LEVEL_RARITY = "先等级后稀有度",
     OPT_SORT_RARITY       = "仅按稀有度",
     OPT_SORT_NAME         = "名称 (A-Z)",
+    OPT_SORT_TYPE         = "类型后名称",
     OPT_NONBATTLE_LAST    = "非战斗宠物排在最后",
     OPT_XP_LABEL          = "随机经验位：",
     OPT_XP_CLOSEST25      = "最接近25级",
@@ -143,6 +144,7 @@ ns._locales.zhCN = {
     IMPORT_OK            = "队伍已导入。",
     IMPORT_MISSING       = "队伍已导入（有%d只宠物你尚未拥有）。",
     IMPORT_BAD_CODE      = "代码无效。",
+    IMPORT_NEED_CONVERTER = "请启用插件 MatchViewerLog_Converter 以导入 Xu-Fu / Rematch 代码。",
 
     EXPORT_CAT_TITLE        = "导出分类",
     EXPORT_CAT_NO_TEAMS     = "此分类中没有队伍。",

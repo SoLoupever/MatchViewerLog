@@ -15,13 +15,8 @@ local container, sortBtn, nbCheck, xpBtn, xpAddAllBtn, baseCheck, themeBtn, them
 local extraCtrls, extraAnchor = {}, nil
 
 -- Ordre des choix du menu + cle de libelle associee.
-local SORT_ORDER = { "level_name", "level_rarity_name", "rarity_name", "name" }
-local SORT_LABEL = {
-    level_name        = "OPT_SORT_LEVEL_NAME",
-    level_rarity_name = "OPT_SORT_LEVEL_RARITY",
-    rarity_name       = "OPT_SORT_RARITY",
-    name              = "OPT_SORT_NAME",
-}
+local SORT_ORDER, SORT_LABEL = ns.PetSort.ORDER, ns.PetSort.LABEL
+
 local function SortLabel(mode)
     local ext = ns.PetListExt.GetSort(mode)
     if ext then return ext.label end
@@ -104,7 +99,7 @@ local function Build(panel)
             root:SetTag("MVL_OPT_SORT")
             local function Add(m)
                 root:CreateButton(SortLabel(m), function()
-                    ns.Options.Set("sort", m)
+                    ns.PetSort.Set(m)
                     self.fs:SetText(SortLabel(m))
                 end)
             end
@@ -237,4 +232,9 @@ end)
 
 ns.On("PET_LIST_EXT_CHANGED", function()
     if container and container:IsShown() then Sync() end
+end)
+
+-- The order can also change from the Blizzard filter menu or from a companion.
+ns.On("MVL_SORT_CHANGED", function(mode)
+    if sortBtn then sortBtn.fs:SetText(SortLabel(mode)) end
 end)

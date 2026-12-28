@@ -70,7 +70,7 @@ function TeamShare.BuildPayloadFromTeam(t, includeBreed, includeNotes)
             payload.special[i] = t.special[i]
         elseif type(t.pets and t.pets[i]) == "string" then
             local species = C_PetJournal.GetPetInfoByPetID(t.pets[i])
-            local breed = (includeBreed and ns.Breed and ns.Breed.GetForPetID(t.pets[i])) or "0"
+            local breed = (includeBreed and ns.Breed and ns.Breed.GetKey(t.pets[i])) or "0"
             local a = (t.abil and t.abil[i]) or {}
             payload.pets[i] = {
                 species = species or 0, breed = breed,
