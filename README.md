@@ -2,9 +2,9 @@
 MatchViewerLog is a modular pet battle addon for World of Warcraft. Manage pets and teams, import your Rematch data, and install required modules easily. Featuring a modern ViewerLog-style UI, the addon is actively developed 
 
 <p align="center">
-  <a href="https://github.com/SoLoupever/MatchViewerLog"><img src="https://media.forgecdn.net/attachments/description/1668460/description_aaa514e4-b05f-49fc-b0e9-20fa91847d94.png" width="32%" alt="GitHub"></a>
-  <a href="https://www.curseforge.com/wow/addons/matchviewerlog"><img src="https://media.forgecdn.net/attachments/description/1668460/description_18e0e616-459d-4694-bd96-2c13bc7c2fba.png" width="32%" alt="CurseForge"></a>
-  <a href="https://discord.gg/2gfEKGAT46"><img src="https://media.forgecdn.net/attachments/description/1668460/description_cc17be62-5899-41f3-925a-67250846c653.png" width="32%" alt="Discord"></a>
+  <a href="https://github.com/SoLoupever/MatchViewerLog"><img src="https://media.forgecdn.net/attachments/description/1566052/description_125fe186-3581-4ec5-8929-15b5d8f93f4e.png" width="32%" alt="GitHub"></a>
+  <a href="https://www.curseforge.com/wow/addons/matchviewerlog"><img src="https://media.forgecdn.net/attachments/description/1566052/description_0b78121a-a325-47da-8ef4-f0f56cfeb301.png" width="32%" alt="CurseForge"></a>
+  <a href="https://discord.gg/2gfEKGAT46"><img src="https://media.forgecdn.net/attachments/description/1566052/description_bd3989f6-7dba-43f8-b3ee-89a50a275c41.png" width="32%" alt="Discord"></a>
 </p>
 
 #   
