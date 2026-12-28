@@ -1,8 +1,8 @@
 local addonName, ns = ...
 
 -- ====================================================
--- SCRIPTSTORE: one "code" script per team (tdBattlePetScript language, imported or
--- written), run by ns.Engine. Data in MatchScriptViewerLogDB.scripts[teamID], indexed by
+-- SCRIPTSTORE: one "code" script per team (imported or written,
+-- Pet Battle Scripts writing), run by ns.Engine. Data in MatchScriptViewerLogDB.scripts[teamID], indexed by
 -- MVL's teamID (linked by a stable key, SavedVariables are not coupled).
 -- ====================================================
 

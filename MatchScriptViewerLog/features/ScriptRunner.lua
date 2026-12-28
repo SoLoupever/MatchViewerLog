@@ -57,10 +57,6 @@ function Runner.ExecuteNext()
 end
 
 ---- Diagnostic (/msvl why): shows why each line passes or not ----
-local function condStr(c)
-    if type(c) == "table" then return table.concat(c, " & ") elseif c then return c else return "" end
-end
-
 function Runner.Diagnose()
     if not InBattle() then print("|cffa060ffMSVL|r pas en combat."); return end
     print(string.format("|cffa060ffMSVL|r round=%s  petActif=%s  armed=%s",
@@ -68,29 +64,7 @@ function Runner.Diagnose()
     if not armedTeamID then print("  aucune equipe armee (charge une equipe avec script)"); return end
     local compiled = Compiled()
     if not compiled then print("  code non compile"); return end
-
-    local Cond, Act = ns.Engine.Condition, ns.Engine.Action
-    local function walk(item, depth)
-        local pad = ("  "):rep(depth + 1)
-        for _, v in ipairs(item) do
-            local action, cond = v[1], v[2]
-            local okC, resC = pcall(function() return Cond:Run(cond) end)
-            local condOk = okC and resC and true or false
-            if type(action) == "table" then
-                print(string.format("%sif [%s] -> %s", pad, condStr(cond), tostring(condOk)))
-                if condOk then walk(action, depth + 1) end
-            else
-                local testOk = false
-                if condOk then
-                    local okT, resT = pcall(function() return Act:Test(action) end)
-                    testOk = okT and resT and true or false
-                end
-                print(string.format("%s%s  [%s]  cond=%s test=%s", pad, action, condStr(cond),
-                    tostring(condOk), tostring(testOk)))
-            end
-        end
-    end
-    walk(compiled, 0)
+    ns.Engine.Explain(compiled, print)
 end
 
 ---- Battle life cycle ----

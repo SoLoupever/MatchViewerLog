@@ -38,15 +38,13 @@ core\Init.lua
 core\PublicAPI.lua
 core\Bridge.lua
 
-## -- SCRIPT ENGINE (standalone port, tdBattlePetScript language) --
-engine\Util.lua
-engine\Stack.lua
-engine\BattleCache.lua
-engine\Condition.lua
-engine\Conditions.lua
-engine\Action.lua
-engine\Actions.lua
-engine\Director.lua
+## -- SCRIPT ENGINE --
+script\History.lua
+script\Field.lua
+script\Checks.lua
+script\Moves.lua
+script\Reader.lua
+script\Player.lua
 
 ## -- FEATURES --
 features\ScriptStore.lua
