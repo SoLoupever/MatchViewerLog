@@ -195,4 +195,6 @@ ns.On("TEAMS_CHANGED", UpdateTarget)
 ns.On("MVL_OPTIONS_CHANGED", function() if built and ns.IsFrameShown() then RefreshAll() end end)
 -- HP changes after a battle: refresh the health bars.
 ns.RegisterWowEvent("PET_BATTLE_CLOSE", function() if built then RefreshAll() end end, true)
-ns.RegisterWowEvent("PET_JOURNAL_LIST_UPDATE", function() if built then RefreshAll() end end, true)
+-- The game sends this several times in a row (every letter typed in the search): one
+-- refresh for the whole burst.
+ns.RegisterWowEvent("PET_JOURNAL_LIST_UPDATE", ns.Coalesce(function() if built then RefreshAll() end end), true)

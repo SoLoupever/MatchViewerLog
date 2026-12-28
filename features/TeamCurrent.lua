@@ -152,11 +152,23 @@ function Teams.GetTierChoices(i, tier)
     return out
 end
 
+-- Records the abilities of a slot in the saved team it comes from, as long as the slot
+-- still holds the same pet. Written explicitly: after a /reload the current team is a
+-- copy of the saved one, so editing it alone would not reach the saved team.
+local function SaveAbility(i, sel)
+    local c = Teams.current
+    local t = c.sourceTeamID and ns.DB and ns.DB.teams[c.sourceTeamID]
+    if not t or not t.pets or t.pets[i] ~= c.pets[i] or (t.random and t.random[i]) then return end
+    t.abil = t.abil or {}
+    t.abil[i] = { sel[1], sel[2], sel[3] }
+end
+
 -- Sets the ability of a tier.
 function Teams.SetAbility(i, tier, abilityID)
     local sel = Teams.current.abil[i]
     if not sel then return end
     sel[tier] = abilityID
+    SaveAbility(i, sel)
     ns.Fire("TEAM_LOADED")
 end
 

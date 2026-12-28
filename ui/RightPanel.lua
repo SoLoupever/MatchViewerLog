@@ -506,7 +506,8 @@ end
 
 ns.On("MVL_FRAME_READY", Build)
 ns.On("MVL_FRAME_SHOW", function() if built then Update() end end)
--- A pet levels up: the "to level" Queue updates by itself.
-ns.RegisterWowEvent("PET_JOURNAL_LIST_UPDATE", function()
+-- A pet levels up: the "to level" Queue updates by itself. Grouped: the game sends this
+-- several times in a row.
+ns.RegisterWowEvent("PET_JOURNAL_LIST_UPDATE", ns.Coalesce(function()
     if built and mode == "queue" then Update() end
-end, true)
+end), true)

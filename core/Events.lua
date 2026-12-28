@@ -3,11 +3,16 @@ local addonName, ns = ...
 -- ====================================================
 -- EVENTS: internal bus (ns.On / ns.Fire) and single facade for WoW events
 -- (ns.RegisterWowEvent). A single listening frame: no scattered
--- CreateFrame:RegisterEvent. A subscriber's errors are isolated (pcall) so they do not
--- break the others (no domino effect).
+-- CreateFrame:RegisterEvent. A subscriber's errors are isolated (xpcall) so they do not
+-- break the others (no domino effect), and go to the game's error handler.
 -- ====================================================
 
 local bus = {}
+
+-- Called from inside xpcall, so the error handler still sees the failing stack.
+local function ReportError(err)
+    return geterrorhandler()(err)
+end
 
 function ns.On(evt, fn)
     bus[evt] = bus[evt] or {}
@@ -18,8 +23,7 @@ function ns.Fire(evt, ...)
     local list = bus[evt]
     if not list then return end
     for _, fn in ipairs(list) do
-        local ok, err = pcall(fn, ...)
-        if not ok then ns.Debug("event error", evt, err) end
+        xpcall(fn, ReportError, ...)
     end
 end
 
@@ -51,8 +55,7 @@ local function Dispatch(evt, ...)
     for i = 1, #list do
         local h = list[i]
         if shown or not h.visibleOnly then
-            local ok, err = pcall(h.fn, ...)
-            if not ok then ns.Debug("wow event error", evt, err) end
+            xpcall(h.fn, ReportError, ...)
         end
     end
 end

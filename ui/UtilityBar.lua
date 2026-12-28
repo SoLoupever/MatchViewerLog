@@ -108,6 +108,13 @@ local function RefreshAll()
     for _, b in ipairs(buttons) do RefreshButton(b) end
 end
 
+-- Cooldowns only concern the spell buttons (the only ones with an animation).
+local function RefreshSpells()
+    for _, b in ipairs(buttons) do
+        if b.kind == "spell" then RefreshButton(b) end
+    end
+end
+
 local function MakeButton(parent, kind, id, macro)
     local b = CreateFrame("Button", "MatchViewerLogUtil" .. id, parent, "SecureActionButtonTemplate, BackdropTemplate")
     b:SetSize(BTN, BTN)
@@ -219,7 +226,7 @@ ns.On("MVL_FRAME_SHOW", function() if built then RefreshAll() end end)
 ns.RegisterWowEvent("BAG_UPDATE_DELAYED", function() if built then RefreshAll() end end, true)
 ns.RegisterWowEvent("SPELLS_CHANGED", function() if built then RefreshAll() end end, true)
 -- Revive spell cooldown: refresh the animation.
-ns.RegisterWowEvent("SPELL_UPDATE_COOLDOWN", function() if built then RefreshAll() end end, true)
+ns.RegisterWowEvent("SPELL_UPDATE_COOLDOWN", function() if built then RefreshSpells() end end, true)
 -- Hat buff added/removed: update the toggle.
 ns.RegisterWowUnitEvent("UNIT_AURA", "player", function()
     if safariBtn then UpdateSafari(safariBtn) end
