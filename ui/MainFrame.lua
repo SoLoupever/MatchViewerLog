@@ -113,6 +113,7 @@ local function Build()
     local totalFS = totalBox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     totalFS:SetPoint("CENTER")
     frame.totalFS = totalFS
+    frame.totalBox = totalBox   -- hover: see CollectionStats
 
     -- "Uniques 900": distinct species owned, right of the total.
     local uniqueBox = CreateFrame("Frame", nil, frame, "InsetFrameTemplate3")

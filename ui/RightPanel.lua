@@ -103,7 +103,7 @@ local function SetRow(row, item)
         row.name:SetPoint("LEFT", row.arrow, "RIGHT", 6, 0)
         row.name:SetPoint("RIGHT", row.count, "LEFT", -6, 0)
         row.name:SetText("|cff" .. (item.cat.color or "ffd200") .. ns.Cats.DisplayName(item.cat) .. "|r")
-        row.count:SetText(tostring(ns.Cats.CountTeams(item.cat.id)))
+        row.count:SetText("|cff" .. (item.cat.color or "ffd200") .. ns.Cats.CountTeams(item.cat.id) .. "|r")
         row.count:Show()
         row._type, row.catID, row.team, row.tgtKey, row.petID = "cat", item.cat.id, nil, nil, nil
     elseif item.type == "target" then
