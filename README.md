@@ -1,13 +1,11 @@
-# MatchViewerLog
-MatchViewerLog is a modular pet battle addon for World of Warcraft. Manage pets and teams, import your Rematch data, and install required modules easily. Featuring a modern ViewerLog-style UI, the addon is actively developed 
-
 <p align="center">
   <a href="https://github.com/SoLoupever/MatchViewerLog"><img src="https://media.forgecdn.net/attachments/description/1566052/description_125fe186-3581-4ec5-8929-15b5d8f93f4e.png" width="32%" alt="GitHub"></a>
   <a href="https://www.curseforge.com/wow/addons/matchviewerlog"><img src="https://media.forgecdn.net/attachments/description/1566052/description_0b78121a-a325-47da-8ef4-f0f56cfeb301.png" width="32%" alt="CurseForge"></a>
   <a href="https://discord.gg/2gfEKGAT46"><img src="https://media.forgecdn.net/attachments/description/1566052/description_bd3989f6-7dba-43f8-b3ee-89a50a275c41.png" width="32%" alt="Discord"></a>
 </p>
 
-#   
+***
+
 ![](https://media.forgecdn.net/attachments/description/1668460/description_0bdac378-23db-4826-a77d-d6b4e57f04df.png)
 
 **MatchViewerLog** is a World of Warcraft battle pet addon designed to provide a modern, clear, and intuitive way to manage your battle pets, teams, categories, and scripts.
@@ -19,21 +17,13 @@ Fully developed independently, MatchViewerLog focuses on **ergonomics, clarity, 
 ## ![](https://media.forgecdn.net/attachments/description/1668460/description_9d8ac43c-d7d4-4867-bc4a-2d326e02a680.png)
 
 *   🐾 Browse and manage your battle pets
-    
 *   🔍 Quickly find the pets you need
-    
 *   🎯 Filter your pets using different criteria
-    
 *   🧩 Select and configure your pets' abilities
-    
 *   💬 View detailed information and tooltips for abilities
-    
 *   🔒 Clearly see which pets you own and which you do not own
-    
 *   📋 Missing pets remain visible instead of simply appearing as empty slots
-    
 *   🐾 Easily identify the pets required by your teams
-    
 
 ***
 
@@ -42,25 +32,15 @@ Fully developed independently, MatchViewerLog focuses on **ergonomics, clarity, 
 MatchViewerLog provides a complete system for creating and organizing your battle pet teams.
 
 *   📂 Create and organize teams and categories
-    
 *   ⚔️ Manage your teams directly from the Pet Journal
-    
 *   👤 Associate teams with specific trainers
-    
 *   🎯 Quickly find the appropriate team when targeting a trainer
-    
 *   📥 Import MatchViewerLog teams
-    
 *   📥 Export MatchViewerLog teams
-    
 *   📦 Import and export entire categories containing multiple teams
-    
 *   📥 **Mass import multiple teams at once**
-    
 *   📤 Export multiple teams and categories
-    
 *   🧩 Choose whether scripts should be included when importing or exporting teams
-    
 
 The **Mass Import** system allows you to import multiple teams in a single operation instead of importing them one by one.
 
@@ -73,17 +53,11 @@ This makes it much easier to restore, transfer, or migrate large collections of 
 MatchViewerLog includes integrated support for battle pet scripts.
 
 *   📥 Import teams with their scripts
-    
 *   📥 Import teams without scripts
-    
 *   📤 Export teams with their scripts
-    
 *   📤 Export teams without scripts
-    
 *   📝 Manage scripts directly from MatchViewerLog
-    
 *   ⌨️ Customize the keyboard shortcut used to interact with scripts
-    
 
 The script system is designed to remain simple and accessible while giving advanced users the flexibility they need.
 
@@ -116,18 +90,19 @@ You can recover your existing teams and categories without having to recreate ev
 
 The migration system allows you to:
 
-*   📥 Import your existing Rematch teams
-    
-*   📦 Import multiple teams at once
-    
-*   📂 Recover your categories
-    
-*   📜 Recover and convert your scripts
-    
-*   🔄 Convert your existing data for use with MatchViewerLog
-    
-*   💾 Keep your existing teams while transitioning to MatchViewerLog
-    
+Are you coming from ReMATH?
+
+I’ve also planned a migration system so you can recover your teams and scripts without having to recreate everything manually.
+
+**Step 1:** Download MatchViewerLog from CurseForge.
+
+**Step 2:** In-game, enable **MatchViewerLog**, **ReMATH**, and, if you use scripts, **Pet Battle Scripts**.
+
+**Step 3:** Open your Pet Journal. If the MatchViewerLog interface appears, this means your ReMATH teams have been successfully recovered.
+
+**Step 4:** Open the **Scripts** tab, then click **Import ReMATH**. Your scripts will be converted and directly linked to your teams.
+
+**Step 5:** Disable ReMATH and Pet Battle Scripts, then check that your teams and scripts are still present and working correctly. You can even uninstall both addons if you no longer need them.
 
 The goal is to make the transition as simple and painless as possible.
 
@@ -138,17 +113,11 @@ The goal is to make the transition as simple and painless as possible.
 MatchViewerLog includes an XP pet management system that allows you to control which pets should be leveled and in which order.
 
 *   🎲 The **Random XP slot** prioritizes pets from your XP pet list when selecting a pet to level.
-    
 *   📥 When you **import a team**, any pets that are not yet max level are automatically added to the XP queue.
-    
 *   🔢 **Choose the XP order** of your pets to decide which pets should be leveled first.
-    
 *   📋 Easily manage and organize your XP pet list.
-    
 *   🏷️ Display either the **pet's current name or original name**, even if the pet has been renamed.
-    
 *   🐾 Pets that cannot battle can automatically be placed at the bottom of the list.
-    
 
 This system keeps your **XP queue automatically synchronized with your teams**, while still giving you full control over the order in which your pets are leveled.
 
@@ -187,23 +156,26 @@ MatchViewerLog uses a modern and clean interface inspired by the **ViewerLog** d
 The interface focuses on:
 
 *   ✨ Clear information
-    
 *   🧭 Simple navigation
-    
 *   🎯 Quick access to important features
-    
 *   🧹 Minimal visual clutter
-    
 *   🧩 Consistent modular design
-    
 
 The goal is to provide a battle pet interface that feels modern without becoming overloaded with unnecessary elements.
 
+![](https://media.forgecdn.net/attachments/description/1668460/description_b99b5c55-9363-4b31-8b15-650fa84862e8.png)
+
+
+
+[![MatchViewerLog TSM Pet Values](https://media.forgecdn.net/attachments/description/1668460/description_edd144e6-ec96-4432-9ca5-96523b38ee34.png)](https://www.curseforge.com/wow/addons/matchviewerlog-tsmpetvalues)
+
+You also have a MatchViewerLog dependency that lets you see the prices of the pets you own, with integration for TSM and Oribos Exchange.
+
 ***
 
-**![](https://media.forgecdn.net/attachments/description/1668460/description_d8338ee6-028f-4bd9-b3f1-fe25e852cca7.png)  
-  
-MatchViewerLog is not a Rematch fork.**
+\*\*![](https://media.forgecdn.net/attachments/description/1668460/description_d8338ee6-028f-4bd9-b3f1-fe25e852cca7.png)
+
+MatchViewerLog is not a Rematch fork.\*\*
 
 The addon is developed independently, with its own code, systems, architecture, and interface.
 
@@ -223,8 +195,7 @@ The objective is simple:
 
 ***
 
-![](https://media.forgecdn.net/attachments/description/1668460/description_179f377c-269e-4341-b201-75351d2aa526.png)  
-  
+![](https://media.forgecdn.net/attachments/description/1668460/description_179f377c-269e-4341-b201-75351d2aa526.png)
 
 *   🐾 Consultez et gérez votre collection de mascottes.
 *   🔍 Retrouvez rapidement les mascottes dont vous avez besoin.
@@ -235,27 +206,17 @@ The objective is simple:
 *   📋 Les mascottes manquantes restent visibles dans les équipes au lieu d’apparaître simplement comme des emplacements vides.
 *   🐾 Identifiez facilement les mascottes nécessaires à vos équipes.
 
-  
-  
-
 ***
 
 ![](https://media.forgecdn.net/attachments/description/1668460/description_75561ee0-76d3-4360-aa7c-4cb2970fd3e1.png)
 
 *   Créez, modifiez et organisez facilement vos équipes.
-    
 *   **Importez et exportez vos équipes MatchViewerLog.**
-    
 *   **Importez plusieurs équipes simultanément grâce au système de Mass Import.**
-    
 *   Choisissez d’inclure ou non les **scripts** lors de l’importation ou de l’exportation.
-    
 *   Importez directement des équipes depuis **Xu-Fu**.
-    
 *   Profitez d’un **système de conversation intégré directement dans l’addon** pour importer vos équipes Xu-Fu sans avoir besoin de passer par un site ou un convertisseur externe.
-    
 *   Les mascottes manquantes d’une équipe restent affichées et sont clairement identifiées comme non obtenues.
-    
 
 ***
 
@@ -264,17 +225,11 @@ The objective is simple:
 MatchViewerLog intègre un système complet de gestion des scripts de combat.
 
 *   📥 **Importez des équipes avec leurs scripts**
-    
 *   📥 **Importez des équipes sans leurs scripts**
-    
 *   📤 **Exportez des équipes avec leurs scripts**
-    
 *   📤 **Exportez des équipes sans leurs scripts**
-    
 *   📝 **Gérez vos scripts directement depuis MatchViewerLog**
-    
 *   ⌨️ **Personnalisez la touche de raccourci utilisée pour interagir avec les scripts**
-    
 
 Le système de scripts est conçu pour rester **simple et accessible**, tout en offrant aux utilisateurs avancés la flexibilité nécessaire pour gérer leurs scripts comme ils le souhaitent.
 
@@ -296,8 +251,8 @@ Au lieu de traiter chaque équipe individuellement, vous pouvez importer plusieu
 
 Cela facilite considérablement l’importation de grandes collections d’équipes Xu-Fu.
 
-**Aucun convertisseur externe n’est nécessaire.  
-**
+\*\*Aucun convertisseur externe n’est nécessaire.  
+\*\*
 
 ***
 
@@ -309,18 +264,17 @@ Vous pouvez récupérer vos équipes et vos catégories existantes sans avoir à
 
 Le système permet notamment de :
 
-*   📥 Importer vos équipes Rematch existantes.
-*   📦 Importer plusieurs équipes simultanément.
-*   📂 Récupérer vos catégories.
-*   📜 Récupérer et convertir vos scripts.
-*   🔄 Convertir vos données existantes pour les utiliser avec MatchViewerLog.
-*   💾 Conserver vos équipes existantes lors de votre transition vers MatchViewerLog.
+**Étape 1 :** Téléchargez MatchViewerLog depuis CurseForge.
+
+**Étape 2 :** En jeu, activez **MatchViewerLog**, **ReMATH** et, si vous utilisez des scripts, **Pet Battle Scripts**.
+
+**Étape 3 :** Ouvrez votre Codex des mascottes. Si l’interface MatchViewerLog apparaît, cela signifie que vos teams ReMATH ont été récupérées.
+
+**Étape 4 :** Ouvrez l’onglet **Scripts**, puis cliquez sur **Importer ReMATH**. Vos scripts seront convertis et associés directement à vos teams.
+
+**Étape 5 :** Désactivez Rematch et Pet Battle Scripts, puis vérifiez que vos teams et vos scripts sont toujours présents et fonctionnels et même désinstaller les deux addon si vous en avez plus besoin .
 
 L’objectif est de rendre la transition aussi simple que possible.
-
-  
-  
-  
 
 ***
 
@@ -328,17 +282,11 @@ L’objectif est de rendre la transition aussi simple que possible.
 MatchViewerLog intègre un système de gestion des mascottes à XP permettant de contrôler précisément quelles mascottes doivent être mises à niveau et dans quel ordre.
 
 *   🎲 Le **slot Random XP** pioche en priorité une mascotte directement dans votre liste de mascottes à XP.
-    
 *   📥 Lorsque vous **importez une équipe**, les mascottes qui ne sont pas encore niveau maximum sont automatiquement ajoutées à la file d'XP.
-    
 *   🔢 **Choisissez l'ordre d'XP** de vos mascottes afin de déterminer lesquelles seront sélectionnées en priorité.
-    
 *   📋 Gérez et organisez facilement votre liste de mascottes à XP.
-    
 *   🏷️ Affichez le **nom actuel ou le nom d'origine** de vos mascottes, même lorsqu'elles ont été renommées.
-    
 *   🐾 Les mascottes qui ne peuvent pas combattre peuvent être automatiquement placées en dernier.
-    
 
 Le système permet ainsi de maintenir automatiquement une **file d'XP cohérente avec vos équipes**, tout en vous laissant le contrôle sur l'ordre dans lequel vos mascottes doivent être entraînées.
 
@@ -387,8 +335,8 @@ L’objectif est de profiter des avantages d’une architecture modulaire **sans
 
 ***
 
-![](https://media.forgecdn.net/attachments/description/1668460/description_bd9eaaea-52a5-43d6-baee-eb566ae4300e.png)  
-  
+![](https://media.forgecdn.net/attachments/description/1668460/description_bd9eaaea-52a5-43d6-baee-eb566ae4300e.png)
+
 MatchViewerLog utilise une interface moderne et claire inspirée de la philosophie de design de **ViewerLog**.
 
 L’interface met l’accent sur :
