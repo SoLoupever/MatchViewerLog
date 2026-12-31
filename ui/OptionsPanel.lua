@@ -9,7 +9,7 @@ local addonName, ns = ...
 local OptionsPanel = ns.RegisterModule("OptionsPanel", {})
 ns.OptionsPanel = OptionsPanel
 
-local container, sortBtn, nbCheck, xpBtn, xpAddAllBtn, baseCheck, authorCheck, themeBtn, themeNote
+local container, sortBtn, nbCheck, xpBtn, xpAddAllBtn, baseCheck, authorCheck, battleCheck, themeBtn, themeNote
 -- Controls injected by a companion (ns.optionControls): frames already placed + anchor
 -- of the last one, to stack the next one below.
 local extraCtrls, extraAnchor = {}, nil
@@ -178,9 +178,22 @@ local function Build(panel)
         ns.Options.Set("showAuthor", self:GetChecked() and true or false)
     end)
 
+    -- Extra information during pet battles.
+    battleCheck = CreateFrame("CheckButton", nil, container, "UICheckButtonTemplate")
+    battleCheck:SetSize(24, 24)
+    battleCheck:SetPoint("TOPLEFT", authorCheck, "BOTTOMLEFT", 0, -8)
+    battleCheck.label = battleCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    battleCheck.label:SetPoint("LEFT", battleCheck, "RIGHT", 2, 0)
+    battleCheck.label:SetPoint("RIGHT", container, "RIGHT", -2, 0)
+    battleCheck.label:SetJustifyH("LEFT"); battleCheck.label:SetWordWrap(true)
+    battleCheck.label:SetText(ns.L("OPT_BATTLE_INFO"))
+    battleCheck:SetScript("OnClick", function(self)
+        ns.Options.Set("battleInfo", self:GetChecked() and true or false)
+    end)
+
     -- Interface theme (applied on reload).
     local themeLbl = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    themeLbl:SetPoint("TOPLEFT", authorCheck, "BOTTOMLEFT", 2, -16); themeLbl:SetText(ns.L("OPT_THEME_LABEL"))
+    themeLbl:SetPoint("TOPLEFT", battleCheck, "BOTTOMLEFT", 2, -16); themeLbl:SetText(ns.L("OPT_THEME_LABEL"))
     themeBtn = MakePicker(container)
     themeBtn:SetPoint("TOPLEFT", themeLbl, "BOTTOMLEFT", 0, -4)
     themeBtn:SetPoint("RIGHT", container, "RIGHT", -2, 0)
@@ -219,6 +232,7 @@ local function Sync()
     xpBtn.fs:SetText(XpLabel(ns.Options.Get("xpPick")))
     baseCheck:SetChecked(ns.Options.Get("baseName") and true or false)
     authorCheck:SetChecked(ns.Options.Get("showAuthor") and true or false)
+    battleCheck:SetChecked(ns.Options.Get("battleInfo") and true or false)
     themeBtn.fs:SetText(ThemeLabel(ns.Theme.Saved()))
     themeNote:SetShown(ns.Theme.PendingReload())
     for _, c in ipairs(extraCtrls) do

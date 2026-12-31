@@ -204,4 +204,5 @@ ns._locales.zhTW = {
     RAND_BREEDS          = "品質類型",
     RAND_BREED_HINT      = "不選擇 = 任意類型",
     RAND_BREED_MISSING   = "需要 BattlePetBreedID",
+    OPT_BATTLE_INFO          = "額外戰鬥資訊",
 }

@@ -25,6 +25,19 @@ function Breed.GetForPetID(petID)
     return nil
 end
 
+-- Breed of a pet in the current battle (owner, slot), or nil. BattlePetBreedID computes it
+-- at the start of the battle, before stats are changed.
+function Breed.GetForBattle(owner, index)
+    local f = _G.GetBreedID_Battle
+    if not f then return nil end
+    local ok, raw = pcall(f, { petOwner = owner, petIndex = index })
+    if not ok then return nil end
+    local id = tonumber(raw) or (type(raw) == "string" and tonumber(raw:match("^(%d+)/")))
+    if id then return ns.BREED_NAMES[id > 12 and id - 10 or id] end
+    if type(raw) == "string" and raw:find("^%u/%u$") then return raw end
+    return nil
+end
+
 -- Display order of the breeds (breedID 3..12).
 Breed.LIST = {}
 for id = 3, 12 do Breed.LIST[#Breed.LIST + 1] = ns.BREED_NAMES[id] end

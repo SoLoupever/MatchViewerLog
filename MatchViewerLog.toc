@@ -96,6 +96,7 @@ ui\dialogs\DiscordDialog.lua
 ui\dialogs\NotesDialog.lua
 ui\dialogs\RandomLevelDialog.lua
 ui\BattleNotesButton.lua
+ui\BattleInfo.lua
 ui\TargetPrompt.lua
 ui\OptionsPanel.lua
 

@@ -25,10 +25,11 @@ ns.Options = Options
 -- baseName: show renamed pets with their base name (the custom name is ignored in
 -- lists).
 -- showAuthor: show the creator's name in the window title (off by default).
+-- battleInfo: extra information in Blizzard's battle frame (ui/BattleInfo), on by default.
 -- theme: "blizzard" (default) | "mvl"; applied on reload (ns.Theme).
 -- blizzardJournal: true = default Blizzard journal instead of MVL (hook/JournalSwitch).
 local DEFAULTS = { sort = "level_name", nonBattleLast = false, xpPick = "closest25", baseName = false, theme = "blizzard",
-    blizzardJournal = false, showAuthor = false }
+    blizzardJournal = false, showAuthor = false, battleInfo = true }
 
 function Options.Get(key)
     local o = ns.DB and ns.DB.settings and ns.DB.settings.options
@@ -44,7 +45,7 @@ function Options.Set(key, val)
     if key == "blizzardJournal" then return end   -- no re-sort nor refresh
     -- ROSTER_REFRESH: the left list (sort). MVL_OPTIONS_CHANGED: the other consumers
     -- (e.g. the XP queue on the right) without re-sorting the left for nothing.
-    if key ~= "theme" then ns.Fire("ROSTER_REFRESH") end
+    if key ~= "theme" and key ~= "battleInfo" then ns.Fire("ROSTER_REFRESH") end
     ns.Fire("MVL_OPTIONS_CHANGED")
 end
 

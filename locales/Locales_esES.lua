@@ -202,4 +202,5 @@ ns._locales.esES = {
     RAND_BREEDS          = "Razas",
     RAND_BREED_HINT      = "Ninguna seleccionada = cualquier raza",
     RAND_BREED_MISSING   = "Requiere BattlePetBreedID",
+    OPT_BATTLE_INFO          = "Información extra de combate",
 }

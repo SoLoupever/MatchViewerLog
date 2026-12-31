@@ -204,4 +204,5 @@ ns._locales.koKR = {
     RAND_BREEDS          = "품종",
     RAND_BREED_HINT      = "선택 없음 = 모든 품종",
     RAND_BREED_MISSING   = "BattlePetBreedID가 필요합니다",
+    OPT_BATTLE_INFO          = "추가 전투 정보",
 }
